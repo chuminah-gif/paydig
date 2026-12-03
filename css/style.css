@@ -1165,6 +1165,7 @@ h1, h2, h3, h4 {
 .status-live { color: #15803d; background: #f0fdf4; }
 .status-soon { color: #1d4ed8; background: #eff6ff; }
 .status-draft { color: #a16207; background: #fefce8; }
+.status-closed { color: #6b7280; background: #f3f4f6; }
 
 .guide-card .key-date {
   font-size: 0.84rem;
