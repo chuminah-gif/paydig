@@ -191,6 +191,57 @@ function nationalPensionStartAge(birthYear) {
 }
 
 /* -------------------------------------------------------------------------
+   날짜로 재직기간 구하기 (공무원연금법 제25조제1항)
+   임용된 날이 속하는 달부터 퇴직한 날의 전날이 속하는 달까지 월 단위로 센다.
+   hirePoint·retirePoint는 계산식에 넣는 소수 연도(예: 2045년 12월 말 퇴직 = 2046.0).
+   ------------------------------------------------------------------------- */
+function parseDateInput(id) {
+  var el = document.getElementById(id);
+  var m = el && /^(\d{4})-(\d{2})-(\d{2})$/.exec(el.value);
+  if (!m || +m[1] < 1930 || +m[1] > 2100) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3]);
+}
+
+function formatDateInput(d) {
+  return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+}
+
+function formatDateKo(d) {
+  return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일";
+}
+
+function addYears(d, years) {
+  var r = new Date(d.getFullYear() + years, d.getMonth(), d.getDate());
+  if (r.getMonth() !== d.getMonth()) r = new Date(d.getFullYear() + years, d.getMonth() + 1, 0); // 2월 29일생
+  return r;
+}
+
+function ageOn(birth, d) {
+  var age = d.getFullYear() - birth.getFullYear();
+  if (d < addYears(birth, age)) age -= 1;
+  return age;
+}
+
+function servicePeriod(hire, retire) {
+  var last = new Date(retire.getFullYear(), retire.getMonth(), retire.getDate() - 1);
+  var hirePoint = hire.getFullYear() + hire.getMonth() / 12;
+  var retirePoint = last.getFullYear() + (last.getMonth() + 1) / 12;
+  return { months: Math.round((retirePoint - hirePoint) * 12), hirePoint: hirePoint, retirePoint: retirePoint };
+}
+
+/* 정년퇴직일. 일반 공무원(국가공무원법 제74조): 만 60세가 1~6월이면 6월 30일, 7~12월이면 12월 31일.
+   교육공무원(교육공무원법 제47조): 교사 62세·대학 교원 65세가 3~8월이면 8월 31일, 9~다음 해 2월이면 2월 말일. */
+function publicRetirementDate(birth, kind) {
+  var d = addYears(birth, kind === "teacher" ? 62 : kind === "professor" ? 65 : 60);
+  var y = d.getFullYear(), m = d.getMonth() + 1;
+  if (kind === "teacher" || kind === "professor") {
+    if (m >= 3 && m <= 8) return new Date(y, 7, 31);
+    return new Date(m >= 9 ? y + 1 : y, 2, 0);
+  }
+  return m <= 6 ? new Date(y, 5, 30) : new Date(y, 11, 31);
+}
+
+/* -------------------------------------------------------------------------
    공무원연금 / 사학연금 / 군인연금 (직역연금)
 
    [공무원·사학연금] 재직기간을 3구간으로 나눠 각각 산정한 뒤 합산 (공무원연금공단 '연금액 산정' 안내, 공무원연금법 부칙)
@@ -254,13 +305,16 @@ function calcCivilSchoolPensionPercent(totalYears, retireYear, avgIncomeMonthly)
   var p3 = 0;        // 본인 소득 기준 부분(지급률 - 1%p, 30년 초과분은 전체 지급률)
   var p3Redist = 0;  // 소득재분배 적용 부분(1%p)
   var cum = 0;
-  for (var i = 0; i < s3; i++) {
-    var frac = Math.min(1, s3 - i);
-    var rate = occupationalAnnualRatePercent(Math.floor(startSeg3 + i + 1e-9));
+  // 지급률은 달력 연도마다 다르므로 해가 바뀌는 지점에서 나눠 더한다
+  for (var pos = startSeg3, left = s3; left > 1e-9;) {
+    var calYear = Math.floor(pos + 1e-9);
+    var frac = Math.min(left, calYear + 1 - pos);
+    var rate = occupationalAnnualRatePercent(calYear);
     var inRedist = Math.max(0, Math.min(frac, 30 - cum));
     p3 += inRedist * (rate - 1.0) + (frac - inRedist) * rate;
     p3Redist += inRedist * 1.0;
     cum += frac;
+    left -= frac; pos = calYear + 1;
   }
   var totalPercent = p1 + p2 + p3 + p3Redist * factor;
 
@@ -317,7 +371,8 @@ function earlyRetirementPensionFactor(shortfallYears) {
 }
 
 // 공무원·사학·군인연금 결과 표에 붙는 지급개시연령·조기수령 행 (birthYear는 선택 입력)
-function occupationalStartAgeRowsHtml(result, retireYear, birthYear, isMilitary) {
+// dates({birth, retire})를 주면 생일까지 따진 만 나이와 남은 기간으로 계산한다.
+function occupationalStartAgeRowsHtml(result, retireYear, birthYear, isMilitary, dates) {
   if (isMilitary) {
     return '<tr><th>연금 지급 시기</th><td>전역(퇴직) 다음 달부터<div class="table-formula">복무 20년 이상이면 지급개시연령 제한 없이 전역 후 바로 퇴역연금을 받습니다</div></td></tr>';
   }
@@ -331,15 +386,23 @@ function occupationalStartAgeRowsHtml(result, retireYear, birthYear, isMilitary)
   var isOld = result.startYear < 1996;
   var html = '<tr><th>연금 지급개시연령</th><td>만 ' + startAge + '세<div class="table-formula">' + retireYear + '년 퇴직 기준(' + (isOld ? '1995년 이전 임용자, 퇴직연도별 ' + (result.isCivil ? '50~60세' : '55~60세, 공무원 규정에 준한 추정') : '1996년 이후 임용자, 퇴직연도별 단계 상향') + ')</div></td></tr>';
   if (birthYear > 0) {
-    var retireAge = retireYear - birthYear;
+    var retireAge = dates ? ageOn(dates.birth, dates.retire) : retireYear - birthYear;
     if (retireAge >= startAge) {
       html += '<tr><th>퇴직 시 나이</th><td>만 ' + retireAge + '세 (퇴직 직후부터 지급)</td></tr>';
     } else {
       var shortfall = startAge - retireAge;
+      var shortfallText = shortfall + '년';
+      if (dates) {
+        var openDate = addYears(dates.birth, startAge);
+        var gap = (openDate.getFullYear() - dates.retire.getFullYear()) * 12 + openDate.getMonth() - dates.retire.getMonth() + (openDate.getDate() > dates.retire.getDate() ? 1 : 0);
+        shortfall = gap / 12;
+        shortfallText = (gap >= 12 ? Math.floor(gap / 12) + '년 ' : '') + (gap % 12 ? (gap % 12) + '개월' : '');
+        html += '<tr><th>연금 받기 시작</th><td>' + openDate.getFullYear() + '년 ' + (openDate.getMonth() + 1) + '월 이후<div class="table-formula">만 ' + startAge + '세 생일이 지나야 감액 없이 받습니다</div></td></tr>';
+      }
       var factor = earlyRetirementPensionFactor(shortfall);
-      html += '<tr><th>퇴직 시 나이</th><td>만 ' + retireAge + '세 — 지급개시까지 ' + shortfall + '년</td></tr>';
+      html += '<tr><th>퇴직 시 나이</th><td>만 ' + retireAge + '세 — 지급개시까지 ' + shortfallText + '</td></tr>';
       if (shortfall > 5) {
-        return html + '<tr><th>조기퇴직연금</th><td>신청 불가<div class="table-formula">조기퇴직연금은 지급개시연령까지 5년 이내로 남은 경우에만 신청할 수 있습니다</div></td></tr>';
+        return html + '<tr><th>조기퇴직연금</th><td>만 ' + (startAge - 5) + '세부터 신청 가능<div class="table-formula">지급개시연령까지 5년 이내로 남아야 신청할 수 있어 퇴직 직후에는 받을 수 없습니다. 만 ' + (startAge - 5) + '세에 신청하면 연금의 75%입니다</div></td></tr>';
       }
       html += '<tr><th>조기퇴직연금 선택 시</th><td>월 ' + formatWon(result.monthly * factor) + '<div class="table-formula">미달 ' + Math.ceil(shortfall - 1e-9) + '년 × 5% 감액 → 연금의 ' + Math.round(factor * 100) + '% (최대 25% 감액, 감액은 평생 유지)</div></td></tr>';
     }
@@ -353,7 +416,7 @@ function occupationalDetailRowsHtml(result) {
   if (!d) return "";
   var fmt = function (n) { return (Math.round(n * 10) / 10).toString(); };
   var html = '';
-  html += '<tr><th>추정 임용연도</th><td>약 ' + result.startYear + '년</td></tr>';
+  if (!result.exactStart) html += '<tr><th>추정 임용연도</th><td>약 ' + result.startYear + '년</td></tr>';
   var parts = [];
   if (d.seg1Years > 0) parts.push('2009년 이전 ' + fmt(d.seg1Years) + '년');
   if (d.seg2Years > 0) parts.push('2010~2015년 ' + fmt(d.seg2Years) + '년');
@@ -437,7 +500,8 @@ function calcOccupationalPension(input) {
   if ((input.type === "civil" || input.type === "civilServant") && avgIncomeMonthly > incomeCapWon) { avgIncomeMonthly = incomeCapWon; incomeCapped = true; }
 
   var serviceYearsFull = totalMonths / 12;
-  var startYear = Math.round(input.retireYear - serviceYearsFull);
+  // 입직일을 알면 그 연도를, 모르면 퇴직연도에서 재직기간을 빼서 추정한 연도를 쓴다
+  var startYear = input.hireYear > 0 ? input.hireYear : Math.round(input.retireYear - serviceYearsFull);
 
   var avgAnnualRate;
   var cappedRatePercent;
@@ -471,6 +535,7 @@ function calcOccupationalPension(input) {
     ratePercent: cappedRatePercent,
     avgAnnualRate: avgAnnualRate,
     startYear: startYear,
+    exactStart: input.hireYear > 0,
     eligible: eligible,
     detail: detail,
     isCivil: input.type === "civil" || input.type === "civilServant",
