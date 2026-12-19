@@ -21,7 +21,7 @@
 <meta name="twitter:title" content="연봉 실수령액 계산기 · 4대보험·연말정산·연금 | 페이딕(PayDig)" />
 <meta name="twitter:description" content="연봉 실수령액·연봉 역산부터 건강보험·국민연금·고용보험 등 4대보험, 연말정산 예상세액, 공적연금·퇴직연금·개인연금과 노후설계까지 — 내 월급과 관련된 모든 계산을 한 곳에서 할 수 있는 무료 통합 계산기입니다." />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-<link rel="stylesheet" href="css/style.css?v=20261219" />
+<link rel="stylesheet" href="css/style.css?v=20261220" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -314,21 +314,21 @@
 <div class="container section" style="padding-top:0;">
   <h2 class="section-title">소식</h2>
   <p class="section-desc">최저임금·4대보험 요율·육아휴직급여 등 매년 바뀌는 급여 관련 법령을 알려드립니다.</p>
-  <div class="guide-grid">
-    <a class="guide-card" href="news/2026-pension-late-payment-december">
-      <span class="tag">국민연금</span><span class="date">2026.11</span>
-      <h3>국민연금 추납, 12월에 신청하면 같은 달에 내야 9.5%</h3>
-      <p>12월에 신청하고 그달에 내면 올해 율 9.5%, 1월로 넘어가면 10%입니다. 60개월이면 60만 원 차이가 납니다.</p>
-    </a>
-    <a class="guide-card" href="news/2026-marriage-tax-credit-deadline">
-      <span class="tag">연말정산</span><span class="date">2026.11</span>
+  <div class="nl-grid nl-home">
+    <a class="nl" href="news/2026-marriage-tax-credit-deadline" data-e="2026-12-31" data-after="2026년 신고분까지 적용 · 연말정산 때 신청">
+      <span class="nl-cat">세금·연말정산</span>
       <h3>혼인세액공제, 12월 31일 혼인신고분이 마지막</h3>
-      <p>2024~2026년 혼인신고했다면 1인당 50만 원을 세금에서 뺍니다. 놓쳤다면 경정청구로 돌려받을 수 있습니다.</p>
+      <span class="nl-key">혼인신고 기한 2026.12.31</span>
     </a>
-    <a class="guide-card" href="news/2027-youth-first-pension-premium">
-      <span class="tag">국민연금</span><span class="date">2026.11</span>
-      <h3>청년 생애 첫 국민연금 보험료, 2027년부터 국가가 낸다</h3>
-      <p>2009년생부터 첫 1개월 보험료 41,000원을 지원합니다. 지금 본인이나 부모가 사전신청할 수 있습니다.</p>
+    <a class="nl" href="news/2026-pension-late-payment-december" data-e="2026-12-31" data-after="2027년 납부분은 10%">
+      <span class="nl-cat">4대보험</span>
+      <h3>국민연금 추납, 12월에 신청하면 같은 달에 내야 9.5%</h3>
+      <span class="nl-key">12월 신청분은 12.31까지 납부 · 2027년 10%</span>
+    </a>
+    <a class="nl" href="news/2026-regional-health-premium-november" data-e="2026-12-31" data-after="소득이 줄었다면 공단에 조정 신청">
+      <span class="nl-cat">4대보험</span>
+      <h3>11월 지역가입자 건보료 재산정, 소득이 줄었다면 조정 신청</h3>
+      <span class="nl-key">12월에 신청하면 12월분부터 조정</span>
     </a>
   </div>
   <p style="margin-top:18px;"><a href="news/" class="btn btn-secondary" style="width:auto; display:inline-flex; padding:11px 18px;">소식 더 보기 →</a></p>
@@ -463,6 +463,7 @@
 <script src="js/withholding-table.js?v=20261005"></script>
 <script src="js/calculators.js?v=20261115"></script>
 <script src="js/main.js?v=20261005"></script>
+<script src="js/news.js?v=20261220"></script>
 <script>
 (function () {
   var mode = "forward";
