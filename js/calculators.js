@@ -1254,6 +1254,40 @@ function calcWeeklyHolidayPay(input) {
 }
 
 /* -------------------------------------------------------------------------
+   연장·야간·휴일근로수당 계산기 (근로기준법 제56조)
+   연장 50%, 휴일 8시간 이내 50%·초과 100%, 야간(22~06시) 50% 가산.
+   상시 5명 미만 사업장은 제56조가 적용되지 않아 일한 시간의 임금(1배)만 계산.
+   야간은 겹쳐 붙는 가산분(0.5배)만 더하므로 연장·휴일 시간에도 따로 넣는다.
+   ------------------------------------------------------------------------- */
+function calcOvertimePay(input) {
+  var monthly = input.payType === "monthly";
+  var hourly = monthly ? (input.monthlyWageManwon * 10000) / input.monthlyHours : input.hourlyWage;
+  if (monthly && !(input.monthlyWageManwon > 0)) return { error: "월 통상임금을 올바르게 입력해 주세요." };
+  if (monthly && !(input.monthlyHours > 0)) return { error: "월 기준시간을 올바르게 입력해 주세요." };
+  if (!(hourly > 0)) return { error: "시급을 올바르게 입력해 주세요." };
+
+  var ot = input.overtimeHours || 0, hol = input.holidayHours || 0;
+  var holOver = input.holidayOverHours || 0, night = input.nightHours || 0;
+  if (ot < 0 || hol < 0 || holOver < 0 || night < 0) return { error: "근무시간은 0 이상으로 입력해 주세요." };
+  if (ot + hol + holOver + night <= 0) return { error: "연장·휴일·야간 근무시간 중 하나 이상을 입력해 주세요." };
+
+  var small = input.smallBusiness;
+  var items = [
+    { label: "연장근로", hours: ot, rate: small ? 1 : 1.5 },
+    { label: "휴일근로 (8시간까지)", hours: hol, rate: small ? 1 : 1.5 },
+    { label: "휴일근로 (8시간 넘은 시간)", hours: holOver, rate: small ? 1 : 2 },
+    { label: "야간근로 가산", hours: night, rate: small ? 0 : 0.5 }
+  ].filter(function (i) { return i.hours > 0; });
+
+  var total = 0;
+  items.forEach(function (i) {
+    i.pay = Math.round(hourly * i.hours * i.rate);
+    total += i.pay;
+  });
+  return { hourly: hourly, items: items, total: total, small: small, belowMinimum: hourly < MINIMUM_WAGE_2026 };
+}
+
+/* -------------------------------------------------------------------------
    연차유급휴가 계산기 (근로기준법 제60조)
    1년 미만: 1개월 개근 시 1일씩 발생 (최대 11일)
    1년 이상: 기본 15일 + 최초 1년 초과 매 2년마다 1일 가산 (최대 25일)

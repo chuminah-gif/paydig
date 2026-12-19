@@ -60,6 +60,7 @@
         <div class="dropdown-menu">
           <a href="minimum-wage">최저시급 계산기</a>
           <a href="weekly-holiday-pay">주휴수당 계산기</a>
+          <a href="overtime-pay">연장·야간·휴일수당</a>
           <a href="annual-leave">연차수당 계산기</a>
           <a href="severance-pay">퇴직금 계산기</a>
         </div>
@@ -234,7 +235,7 @@
 </footer>
 
 <script src="../js/supabase-client.js?v=20261005"></script>
-<script src="../js/calculators.js?v=20261219"></script>
+<script src="../js/calculators.js?v=20261220"></script>
 <script src="../js/main.js?v=20261223"></script>
 <script>
 function runWeeklyHolidayCalc() {
@@ -254,7 +255,7 @@ function runWeeklyHolidayCalc() {
 
   if (!result.eligible) {
     html += '<div class="disclaimer-box" style="background:#fdecec; border-color:#f3b8b8; color:#9b1c1c;"><span class="mark">⚠</span><span>주 근로시간이 15시간 미만이라 주휴수당 대상이 아닙니다.</span></div>';
-    html += '<p class="next-calc"><span>이어서 계산하기</span> <a href="./minimum-wage">최저시급</a> <a href="./annual-leave">연차수당</a></p>';
+    html += '<p class="next-calc"><span>이어서 계산하기</span> <a href="./minimum-wage">최저시급</a> <a href="./overtime-pay">연장수당</a></p>';
     document.getElementById("resultCard").innerHTML = html;
     return;
   }
@@ -273,7 +274,7 @@ function runWeeklyHolidayCalc() {
 
   html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>소정근로일 개근을 전제로 계산된 참고용 추정치입니다.</span></div>';
 
-  html += '<p class="next-calc"><span>이어서 계산하기</span> <a href="./minimum-wage">최저시급</a> <a href="./annual-leave">연차수당</a></p>';
+  html += '<p class="next-calc"><span>이어서 계산하기</span> <a href="./minimum-wage">최저시급</a> <a href="./overtime-pay">연장수당</a></p>';
   document.getElementById("resultCard").innerHTML = html;
 }
 </script>
