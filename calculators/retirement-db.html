@@ -255,6 +255,7 @@
   </div>
 </footer>
 
+<script src="../js/supabase-client.js?v=20261005"></script>
 <script src="../js/calculators.js?v=20261221"></script>
 <script src="../js/main.js?v=20261223"></script>
 <script>
@@ -288,6 +289,8 @@ function runDBCalc() {
     showError("resultCard", result.error);
     return;
   }
+
+  logCalculatorUsage("retirement-db");
 
   var retirementTax = calcRetirementIncomeTax(result.lumpSum, result.taxYears);
 

@@ -505,6 +505,7 @@
   </div>
 </footer>
 
+<script src="js/supabase-client.js?v=20261005"></script>
 <script src="js/calculators.js?v=20261221"></script>
 <script src="js/main.js?v=20261223"></script>
 <script>
@@ -778,6 +779,8 @@ function runSimulation() {
     showError("resultCard", errors.length ? errors.join(" / ") : "최소 하나 이상의 연금 항목을 체크하고 정보를 입력해 주세요.");
     return;
   }
+
+  logCalculatorUsage("simulation");
 
   var html = "";
   html += '<h2 style="margin-bottom:18px;">연금 수령액 통합 계산 결과</h2>';

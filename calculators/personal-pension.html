@@ -243,6 +243,7 @@
   </div>
 </footer>
 
+<script src="../js/supabase-client.js?v=20261005"></script>
 <script src="../js/calculators.js?v=20261221"></script>
 <script src="../js/main.js?v=20261223"></script>
 <script>
@@ -272,6 +273,8 @@ function runPersonalCalc() {
     showError("resultCard", result.error);
     return;
   }
+
+  logCalculatorUsage("personal-pension");
 
   var totalPrincipal = initial * 10000 + annualContribution * 10000 * years;
   var gain = clampNonNegative(result.futureValue - totalPrincipal);

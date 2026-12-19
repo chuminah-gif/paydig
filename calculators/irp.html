@@ -245,6 +245,7 @@
   </div>
 </footer>
 
+<script src="../js/supabase-client.js?v=20261005"></script>
 <script src="../js/calculators.js?v=20261221"></script>
 <script src="../js/main.js?v=20261223"></script>
 <script>
@@ -276,6 +277,8 @@ function runIRPCalc() {
     showError("resultCard", result.error);
     return;
   }
+
+  logCalculatorUsage("irp");
 
   var html = "";
   html += '<h2 style="margin-bottom:18px;">계산 결과</h2>';
