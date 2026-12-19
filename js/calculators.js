@@ -575,11 +575,11 @@ function requiredAnnualContribution(targetFV, accumulationYears, accumulationRet
    통합 시뮬레이션이 "여러 연금을 더하면 총 얼마"까지만 계산한다면, 이 갭
    분석은 그 합계가 지금 소득 대비 충분한지, 부족하면 은퇴 전까지 매달
    얼마를 더 모아야 하는지까지 계산합니다.
-   적정 노후생활비 벤치마크(1인 192만원 / 부부 296만원)는 국민연금연구원
-   조사 기준으로, 조사 시점에 따라 달라질 수 있는 참고치입니다.
+   적정 노후생활비 벤치마크(1인 197만 6천원 / 부부 298만 1천원)는 국민연금연구원
+   제10차 국민노후보장패널조사 부가조사(2025.12.31 발표) 기준의 참고치입니다.
    ------------------------------------------------------------------------- */
-var ADEQUATE_LIVING_COST_SINGLE = 1920000;
-var ADEQUATE_LIVING_COST_COUPLE = 2960000;
+var ADEQUATE_LIVING_COST_SINGLE = 1976000;
+var ADEQUATE_LIVING_COST_COUPLE = 2981000;
 
 function calcRetirementGap(input) {
   var currentAnnualGross = input.currentAnnualGrossManwon * 10000;
@@ -1198,16 +1198,23 @@ function calcSeverancePay(input) {
 /* -------------------------------------------------------------------------
    프리랜서 원천징수 계산기 — 사업소득(3.3%) / 기타소득(8.8%) 두 종류
    - 사업소득: 계속적·반복적으로 용역을 제공할 때. 소득세 3%+지방소득세 0.3%=3.3%를 원천징수.
+     2027.1.1 이후 지급분은 소득세 2%+지방소득세 0.2%=2.2%(2026.12.2 국회 통과, 의료·보건용역은 3.3% 유지).
    - 기타소득: 일시적·우발적 인적용역(단발성 강연료·원고료 등). 필요경비 60%를 의제 공제한
      나머지(40%)에 소득세 20%+지방소득세 2%(소득세의 10%)=22%를 매겨, 총액 기준으로는
      40% × 22% = 8.8%를 원천징수.
    두 경우 모두 원천징수는 예납 성격이며, 실제 세부담은 다음 해 5월 종합소득세 신고 때 확정됩니다.
    ------------------------------------------------------------------------- */
-var FREELANCER_WITHHOLDING_RATE = 0.033;
+var FREELANCER_INCOME_TAX_RATE = 0.03;
+var FREELANCER_INCOME_TAX_RATE_2027 = 0.02;
 var OTHER_INCOME_NECESSARY_EXPENSE_RATE = 0.6;
 var OTHER_INCOME_TAX_RATE = 0.2;
 var OTHER_INCOME_LOCAL_TAX_RATE = 0.02;
 var OTHER_INCOME_WITHHOLDING_RATE = (1 - OTHER_INCOME_NECESSARY_EXPENSE_RATE) * (OTHER_INCOME_TAX_RATE + OTHER_INCOME_LOCAL_TAX_RATE);
+
+// incomeType: "business"(3.3%), "business2027"(2.2%), "other"(8.8%)
+function freelancerIncomeTaxRate(incomeType) {
+  return incomeType === "business2027" ? FREELANCER_INCOME_TAX_RATE_2027 : FREELANCER_INCOME_TAX_RATE;
+}
 
 function calcFreelancerTax(grossWon, incomeType) {
   var g = clampNonNegative(grossWon);
@@ -1218,15 +1225,16 @@ function calcFreelancerTax(grossWon, incomeType) {
     var localTaxOther = taxBase * OTHER_INCOME_LOCAL_TAX_RATE;
     return { gross: g, incomeType: "other", taxBase: taxBase, incomeTax: incomeTaxOther, localTax: localTaxOther, withheld: incomeTaxOther + localTaxOther, net: g - incomeTaxOther - localTaxOther };
   }
-  var incomeTax = g * 0.03;
-  var localTax = g * 0.003;
-  return { gross: g, incomeType: "business", incomeTax: incomeTax, localTax: localTax, withheld: incomeTax + localTax, net: g - incomeTax - localTax };
+  var rate = freelancerIncomeTaxRate(incomeType);
+  var incomeTax = g * rate;
+  var localTax = incomeTax * 0.1;
+  return { gross: g, incomeType: "business", rate: rate, incomeTax: incomeTax, localTax: localTax, withheld: incomeTax + localTax, net: g - incomeTax - localTax };
 }
 
 function solveFreelancerGrossFromNet(targetNetWon, incomeType) {
   var target = clampNonNegative(targetNetWon);
   if (target <= 0) return { error: "원하는 실수령액을 올바르게 입력해 주세요." };
-  var rate = incomeType === "other" ? OTHER_INCOME_WITHHOLDING_RATE : FREELANCER_WITHHOLDING_RATE;
+  var rate = incomeType === "other" ? OTHER_INCOME_WITHHOLDING_RATE : freelancerIncomeTaxRate(incomeType) * 1.1;
   var gross = target / (1 - rate);
   return calcFreelancerTax(gross, incomeType);
 }
