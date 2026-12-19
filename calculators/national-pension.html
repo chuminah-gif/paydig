@@ -8,7 +8,7 @@
 <title>국민연금 계산기 | 예상 노령연금 수급액 확인 - 페이딕</title>
 <meta name="description" content="가입기간과 평균 소득월액을 입력하면 국민연금법 산정식을 기반으로 예상 노령연금 월 수급액을 계산해주는 무료 국민연금 계산기입니다." />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-<link rel="stylesheet" href="../css/style.css?v=20261223" />
+<link rel="stylesheet" href="../css/style.css?v=20261224" />
 <link rel="canonical" href="https://www.paydig.co.kr/calculators/national-pension" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="페이딕" />
@@ -301,6 +301,7 @@ function runNationalCalc() {
     html += '</table>';
     html += '<div class="disclaimer-box" style="margin-bottom:14px;"><span class="mark">⚠</span><span>국민연금 노령연금은 최소 가입기간 10년(120개월)을 채워야 받을 수 있어, 그 미만이면 월 수급액이 계산되지 않습니다. 이 경우 낸 보험료에 이자를 더한 <strong>반환일시금</strong>을 지급받는 것이 원칙입니다. 위 금액은 사업장가입자(본인 4.5% + 사업주 4.5%)로 보험료율 9%(2025년까지 요율)를 냈다고 가정한 개략 추정이며, 과거 요율과 이자는 반영하지 않았습니다. 공무원·군인·사학연금 가입 이력이 있다면 <a href="../simulation">공적연금 연계제도</a>로 두 기간을 합쳐 연금을 받을 수 있는지 확인해 보세요. 연계 시 국민연금 몫은 기본연금액 × 가입기간 ÷ 20으로 산정되며, 표의 금액은 기본연금액을 2026년 A값 기준으로 가정한 개략 추정입니다.</span></div>';
     html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>정확한 반환일시금과 수급 가능 여부는 <a href="https://www.nps.or.kr" target="_blank" rel="noopener">국민연금공단</a>(국번없이 1355)에서 확인하세요.</span></div>';
+    html += '<p class="next-calc"><span>이어서 계산하기</span> <a href="../simulation">연금 통합</a> <a href="./retirement-dashboard">노후자금</a></p>';
     document.getElementById("resultCard").innerHTML = html;
     return;
   }
@@ -329,6 +330,7 @@ function runNationalCalc() {
 
   html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>본 결과는 공개된 산정식을 단순화한 참고용 추정치입니다. 국민연금은 가입 시기별 산식 차이, 매년 재평가된 소득, 부양가족연금액, 재직자 감액 등이 반영되지 않았고, 과세 대상 비율은 가입기간(개월) 기준 근사입니다(공단은 환산소득 누계액 기준). 세후 금액은 이 연금이 유일한 소득이라고 가정한 근사치이며, 다른 소득이 있으면 세율 구간이 달라질 수 있습니다. 정확한 금액은 <a href="https://www.nps.or.kr" target="_blank" rel="noopener">국민연금공단</a> 및 <a href="https://www.nts.go.kr" target="_blank" rel="noopener">국세청</a>을 통해 확인하세요.</span></div>';
 
+  html += '<p class="next-calc"><span>이어서 계산하기</span> <a href="../simulation">연금 통합</a> <a href="./retirement-dashboard">노후자금</a></p>';
   document.getElementById("resultCard").innerHTML = html;
 }
 </script>

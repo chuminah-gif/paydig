@@ -8,7 +8,7 @@
 <title>퇴직연금 DB형(확정급여형) 계산기 | 예상 퇴직급여 확인 - 페이딕</title>
 <meta name="description" content="평균 월급여와 근속기간을 입력하면 퇴직연금 DB형(확정급여형) 및 법정 퇴직금 예상액을 계산해주는 무료 계산기입니다." />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-<link rel="stylesheet" href="../css/style.css?v=20261223" />
+<link rel="stylesheet" href="../css/style.css?v=20261224" />
 <link rel="canonical" href="https://www.paydig.co.kr/calculators/retirement-db" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="페이딕" />
@@ -294,6 +294,7 @@ function runDBCalc() {
 
   html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>세금은 국세청 고시 근속연수공제·환산급여공제·종합소득세 기본세율을 적용한 퇴직소득세 근사치이며, 연금형 수령 시 수령 연차별 30~50% 세액 감면을 반영했습니다. 2012년 12월 31일 이전 근속기간이 있으면 그 기간은 종전 방식으로 따로 계산되어 세금이 달라질 수 있습니다. 실제 퇴직급여와 세액은 회사 인사팀, <a href="https://hometax.go.kr" target="_blank" rel="noopener">국세청 홈택스</a>를 통해 확인하세요.</span></div>';
 
+  html += '<p class="next-calc"><span>이어서 계산하기</span> <a href="./irp">IRP</a> <a href="./retirement-dashboard">노후자금</a></p>';
   document.getElementById("resultCard").innerHTML = html;
 }
 </script>

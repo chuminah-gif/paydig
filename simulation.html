@@ -8,7 +8,7 @@
 <title>연금 수령액 통합 계산기 | 국민연금+퇴직연금+개인연금 한 번에 - 페이딕</title>
 <meta name="description" content="국민연금, 직역연금, 퇴직연금(DB/DC/IRP), 개인연금(연금저축·연금보험)을 모두 합쳐 은퇴 후 예상 총 자산과 월 수령액을 한 번에 계산하고, 국민연금·직역연금 사이를 이동했다면 알아야 할 공적연금 연계제도까지 안내하는 연금 수령액 통합 계산기입니다." />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-<link rel="stylesheet" href="css/style.css?v=20261223" />
+<link rel="stylesheet" href="css/style.css?v=20261224" />
 <style>
   .sim-section { border: 1px solid var(--color-border); border-radius: var(--radius-md); margin-bottom: 16px; overflow: hidden; }
   .sim-section-head { display: flex; align-items: center; gap: 10px; padding: 16px 18px; background: #fbfcfd; cursor: pointer; }
@@ -718,6 +718,7 @@ function runSimulation() {
 
   html += '<div class="disclaimer-box" style="margin-top:14px;"><span class="mark">ℹ</span><span>공적연금(국민연금·직역연금)은 평생 지급되지만, 퇴직연금·개인연금은 설정하신 ' + payoutYears + '년 동안만 지급된다고 가정한 값입니다. 세후 금액은 각 연금별 세제(공적연금소득세·퇴직소득세·사적연금소득세·이자소득세 등)를 항목별로 근사 적용한 참고용 추정치이며, 다른 소득이 있거나 개별 상황이 다르면 실제 세액과 차이가 클 수 있습니다. 정확한 세액은 <a href="https://hometax.go.kr" target="_blank" rel="noopener">국세청 홈택스</a> 또는 세무사를 통해 확인하세요.</span></div>';
 
+  html += '<p class="next-calc"><span>이어서 계산하기</span> <a href="./calculators/retirement-dashboard">노후자금</a></p>';
   document.getElementById("resultCard").innerHTML = html;
 }
 </script>

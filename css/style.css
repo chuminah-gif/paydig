@@ -442,6 +442,7 @@ h1, h2, h3, h4 {
 
 .field input[type="number"],
 .field input[type="text"],
+.field input[type="date"],
 .field input[type="email"],
 .field textarea,
 .field select {
@@ -1524,3 +1525,8 @@ label, .nl-key, .case-title, .calc-tabs button { text-wrap: balance; word-break:
 }
 
 .nf-hide { margin-bottom: 44px; }
+
+/* 계산 결과 맨 아래: 이어서 볼 계산기 */
+.next-calc { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--color-border); font-size: 0.92rem; line-height: 1.9; }
+.next-calc span { margin-right: 10px; color: var(--color-text-muted); }
+.next-calc a { margin-right: 14px; color: var(--color-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }

@@ -8,7 +8,7 @@
 <title>연금저축 계산기 | 세액공제·예상 수령액 확인 - 페이딕</title>
 <meta name="description" content="초기 자산과 연간 납입액, 예상 수익률을 입력하면 연금저축(신탁·펀드·보험)의 복리 적립금과 예상 수령액을 계산해주는 무료 계산기입니다." />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-<link rel="stylesheet" href="../css/style.css?v=20261223" />
+<link rel="stylesheet" href="../css/style.css?v=20261224" />
 <link rel="canonical" href="https://www.paydig.co.kr/calculators/pension-savings" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="페이딕" />
@@ -306,6 +306,7 @@ function runSavingsCalc() {
 
   html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>입력하신 적립액·수익률을 그대로 유지한다고 가정한 참고용 시뮬레이션으로, 신탁형·펀드형·보험형 중 실제 상품의 수익률·사업비 구조에 따라 결과가 달라질 수 있습니다. 세액공제를 받은 연금저축 재원 기준 세율이며, IRP 등 다른 연금계좌와 합산한 사적연금액이 연 1,500만원을 초과하면 종합과세로 전환될 수 있습니다. 정확한 세액은 <a href="https://hometax.go.kr" target="_blank" rel="noopener">국세청 홈택스</a>를 통해 확인하세요.</span></div>';
 
+  html += '<p class="next-calc"><span>이어서 계산하기</span> <a href="./irp">IRP</a> <a href="./year-end-tax">연말정산</a></p>';
   document.getElementById("resultCard").innerHTML = html;
 }
 </script>

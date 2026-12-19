@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="퇴직금 계산기 | 평균임금 기준 예상 퇴직금·퇴직소득세 - 페이딕" />
 <meta name="twitter:description" content="입사일·마지막 근무일과 퇴직 전 3개월 임금을 넣으면 실제 일수로 평균임금을 구하고 상여금·연차수당 가산과 통상임금 하한까지 반영해 예상 퇴직금과 퇴직소득세를 계산합니다." />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-<link rel="stylesheet" href="../css/style.css?v=20261223" />
+<link rel="stylesheet" href="../css/style.css?v=20261224" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -321,6 +321,7 @@ function runSeveranceCalc() {
 
   html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>수습·휴직 등 평균임금에서 빼는 기간이 3개월 안에 있으면 실제 금액과 달라집니다. 정확한 금액은 <a href="https://www.moel.go.kr" target="_blank" rel="noopener">고용노동부</a>·세무사를 통해 확인하세요. 퇴직소득세는 2013년 이후 근속기간 기준 방식이며, 2012년 12월 31일 이전 근속기간이 있으면 그 기간은 종전 방식으로 따로 계산되어 세금이 달라질 수 있습니다.</span></div>';
 
+  html += '<p class="next-calc"><span>이어서 계산하기</span> <a href="./employment-insurance">실업급여</a> <a href="./annual-leave">연차수당</a></p>';
   document.getElementById("resultCard").innerHTML = html;
 }
 </script>
