@@ -1,19 +1,9 @@
-// 소식·가이드 목록(.nl-list)과 홈 화면 카드를 정리한다.
-// 가이드: data-m(해당 월)은 홈 화면에 보여 줄 글을 고를 때만 쓴다. 가이드 목록은 주제별로 고정.
+// 소식·가이드 목록의 찾기 기능과, 소식 목록·홈 소식의 자동 정리.
 // 소식 목록 자동 정리: 카드의 data-s(시행일)·data-e(기한)와 오늘(한국 시간)을 비교한다.
 // data-s="미정" = 시행일 미정(정부안), data-after = 시행되거나 기한이 지난 뒤 보여 줄 문구
 (function () {
   var DAY = 864e5;
   var today = Date.parse(new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10));
-
-  var month = String(new Date(today).getUTCMonth() + 1);
-  function inSeason(card) { return (card.dataset.m || "").split(" ").indexOf(month) > -1; }
-  // 철이 끝날 때까지 남은 달 수. 먼저 끝나는 글을 앞에 둔다.
-  function monthsLeft(card) {
-    var m = card.dataset.m.split(" "), n = 0;
-    while (n < 12 && m.indexOf(String((+month + n) % 12 + 1)) > -1) n++;
-    return n;
-  }
 
   function info(card) {
     var s = card.dataset.s, e = card.dataset.e;
@@ -46,14 +36,15 @@
 
   var list = document.querySelector(".nl-list");
   if (list) {
-    var all = Array.from(list.querySelectorAll(".nl")).map(info);
-    all.forEach(label);
+    var all = Array.from(list.querySelectorAll(".nl, .guide-card")).map(info);
+    var dated = list.querySelector(".nl-a");
+    if (dated) all.forEach(label);
     var order = {
       a: by(function (i) { return i.left; }),
       b: by(function (i) { return i.start === null ? 1e6 : i.start; }),
       c: by(function (i) { return i.over ? 1e7 - i.left : i.start === null ? 1e6 : -i.start; })
     };
-    if (list.querySelector(".nl-a")) ["a", "b", "c"].forEach(function (g) {
+    if (dated) ["a", "b", "c"].forEach(function (g) {
       var box = list.querySelector(".nl-" + g + " .nl-grid");
       all.filter(function (i) { return i.group === g; }).sort(order[g]).forEach(function (i) { box.append(i.card); });
     });
@@ -76,12 +67,15 @@
       all.forEach(function (i) {
         i.card.hidden = !((!topic || i.card.dataset.t.split(" ").indexOf(topic) > -1) && (!word || i.text.indexOf(word) > -1));
       });
-      list.querySelectorAll(".nl-sec").forEach(function (s) {
-        var n = s.querySelectorAll(".nl:not([hidden])").length;
+      list.querySelectorAll(".nl-sec, .guide-group").forEach(function (s) {
+        var n = s.querySelectorAll(".nl:not([hidden]), .guide-card:not([hidden])").length;
         s.hidden = !n;
         total += n;
       });
       find.querySelector(".nf-none").hidden = total > 0;
+      // 가이드: 찾는 동안에는 상황별 읽기를 접어 결과가 바로 보이게 한다
+      var aside = document.querySelector(".nf-hide");
+      if (aside) aside.hidden = !!(topic || word);
     };
     find.querySelector(".nf-t").addEventListener("click", function (e) {
       var b = e.target.closest("button");
@@ -110,22 +104,6 @@
         label(i);
         return i.card;
       }));
-    }).catch(function () {});
-  }
-  // 홈 가이드: 이번 달에 맞는 글을 앞에 두고, 철이 지난 글은 뺀다. 개수는 index.html에 적어 둔 만큼 유지한다.
-  var homeGuide = document.querySelector(".nl-home-guide");
-  if (homeGuide && window.fetch) {
-    fetch("guide/").then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (html) {
-      var doc = new DOMParser().parseFromString(html, "text/html");
-      var old = Array.from(homeGuide.querySelectorAll(".nl"));
-      var rest = Array.from(doc.querySelectorAll(".nl-list .nl")).map(function (c) {
-        c = document.importNode(c, true);
-        c.setAttribute("href", "guide/" + c.getAttribute("href"));
-        return c;
-      }).filter(function (c) { return old.every(function (o) { return o.getAttribute("href") !== c.getAttribute("href"); }); });
-      var season = old.concat(rest).filter(inSeason).sort(by(monthsLeft));
-      var always = old.concat(rest).filter(function (c) { return !c.dataset.m; });
-      homeGuide.replaceChildren.apply(homeGuide, season.concat(always).slice(0, old.length));
     }).catch(function () {});
   }
 })();
