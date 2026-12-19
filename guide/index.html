@@ -8,7 +8,7 @@
 <title>급여·연금 가이드 | 제도와 계산 원리를 한 곳에서 확인 - 페이딕</title>
 <meta name="description" content="국민연금 등 공적연금부터 건강보험·고용보험·산재보험, 퇴직연금·개인연금, 소득세 같은 급여 관련 제도까지, 시간이 지나도 바뀌지 않는 기본 개념과 계산 원리를 모아 둔 가이드입니다." />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-<link rel="stylesheet" href="../css/style.css?v=20261220" />
+<link rel="stylesheet" href="../css/style.css?v=20261221" />
 <link rel="canonical" href="https://www.paydig.co.kr/guide/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="페이딕" />
@@ -119,15 +119,12 @@
     <input type="search" class="nf-q" aria-label="가이드 검색" placeholder="예: 알바, 피부양자, 환급, 야근">
     <p class="nf-none" role="status" hidden>찾는 가이드가 없습니다. 다른 말로 찾거나 전체를 눌러 보세요.</p>
   </div>
-  <!-- 철이 있는 글은 data-m(해당 월)을 적으면 js/news.js가 그달에 맨 위로 올린다 -->
-  <div class="nl-list">
-  <section class="nl-sec nl-a nl-now" hidden>
-    <h2>지금 챙길 가이드</h2>
-    <div class="nl-grid"></div>
-  </section>
+  <div class="nl-list gl">
   <section class="nl-sec" id="salary">
-    <h2>급여·실수령액</h2>
-    <p class="section-desc">월급명세서의 항목과 연봉별로 실제 손에 쥐는 금액.</p>
+    <div class="gl-head">
+      <h2>급여·실수령액</h2>
+      <p>월급명세서의 항목과 연봉별로 실제 손에 쥐는 금액.</p>
+    </div>
     <div class="nl-grid">
       <a class="nl" href="payslip-guide" data-t="pay ins" data-k="급여명세서 첫월급 공제 세금 신입 실수령 지급·공제 항목의 의미와 비과세 수당, 4대보험·소득세 계산 기준을 300만 원 예시로 풀어 봅니다.">
         <span class="nl-cat">급여명세서</span>
@@ -147,8 +144,10 @@
     </div>
   </section>
   <section class="nl-sec" id="retire">
-    <h2>근로수당·퇴직금</h2>
-    <p class="section-desc">수당 계산의 기준이 되는 임금부터 가산수당, 퇴직금과 퇴직 전후에 챙길 것까지.</p>
+    <div class="gl-head">
+      <h2>근로수당·퇴직금</h2>
+      <p>수당 계산의 기준이 되는 임금부터 가산수당, 퇴직금과 퇴직 전후에 챙길 것까지.</p>
+    </div>
     <div class="nl-grid">
       <a class="nl" href="ordinary-vs-average-wage-guide" data-t="extra quit" data-k="기준임금 퇴직금 연차수당 주휴수당·연차수당·퇴직금·실업급여에 각각 쓰이는 기준과 평균임금 계산법을 정리합니다.">
         <span class="nl-cat">임금 기준</span>
@@ -183,8 +182,10 @@
     </div>
   </section>
   <section class="nl-sec" id="insurance">
-    <h2>4대보험</h2>
-    <p class="section-desc">누가 가입하는지부터 건강보험·고용보험·산재보험의 보험료와 받을 수 있는 급여까지.</p>
+    <div class="gl-head">
+      <h2>4대보험</h2>
+      <p>누가 가입하는지부터 건강보험·고용보험·산재보험의 보험료와 받을 수 있는 급여까지.</p>
+    </div>
     <div class="nl-grid">
       <a class="nl" href="four-insurance-eligibility-guide" data-t="ins" data-k="알바 아르바이트 사대보험 두루누리 단시간 월 60시간·3개월 예외, 주 20시간 알바 공제액, 투잡일 때 보험별 처리와 2027년 고용보험 월 보수 기준을 정리합니다.">
         <span class="nl-cat">가입 기준</span>
@@ -214,8 +215,10 @@
     </div>
   </section>
   <section class="nl-sec" id="tax">
-    <h2>세금·연말정산</h2>
-    <p class="section-desc">소득세율과 공제의 기본 구조, 연말정산 시기별 준비, 프리랜서·연금 수령자의 세금.</p>
+    <div class="gl-head">
+      <h2>세금·연말정산</h2>
+      <p>소득세율과 공제의 기본 구조, 연말정산 시기별 준비, 프리랜서·연금 수령자의 세금.</p>
+    </div>
     <div class="nl-grid">
       <a class="nl" href="income-tax-rate-guide" data-t="tax" data-k="세금 누진세 종합소득세 세율 과세표준 구간별 6~45% 세율과 누진공제 개념을 실제 계산 예시로 확인해 봅니다.">
         <span class="nl-cat">소득세율</span>
@@ -260,8 +263,10 @@
     </div>
   </section>
   <section class="nl-sec" id="pension">
-    <h2>연금·노후</h2>
-    <p class="section-desc">국민연금을 중심으로 퇴직연금·개인연금, 공무원·군인·사학연금까지 노후 소득의 구조.</p>
+    <div class="gl-head">
+      <h2>연금·노후</h2>
+      <p>국민연금을 중심으로 퇴직연금·개인연금, 공무원·군인·사학연금까지 노후 소득의 구조.</p>
+    </div>
     <div class="nl-grid">
       <a class="nl" href="national-pension-guide" data-t="pension ins" data-k="노령연금 몇살 납부 노후 국민연금의 제도 구조, 가입 종류, 기본연금액 산정 방식, 수급개시연령을 다룹니다.">
         <span class="nl-cat">국민연금</span>
@@ -397,6 +402,6 @@
 </footer>
 
 <script src="../js/main.js?v=20261005"></script>
-<script src="../js/news.js?v=20261221"></script>
+<script src="../js/news.js?v=20261222"></script>
 </body>
 </html>

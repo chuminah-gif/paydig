@@ -1,5 +1,5 @@
 // 소식·가이드 목록(.nl-list)과 홈 화면 카드를 정리한다.
-// 가이드: data-m(해당 월)에 이번 달이 들어 있으면 "지금 챙길 가이드"로 올린다.
+// 가이드: data-m(해당 월)은 홈 화면에 보여 줄 글을 고를 때만 쓴다. 가이드 목록은 주제별로 고정.
 // 소식 목록 자동 정리: 카드의 data-s(시행일)·data-e(기한)와 오늘(한국 시간)을 비교한다.
 // data-s="미정" = 시행일 미정(정부안), data-after = 시행되거나 기한이 지난 뒤 보여 줄 문구
 (function () {
@@ -53,9 +53,7 @@
       b: by(function (i) { return i.start === null ? 1e6 : i.start; }),
       c: by(function (i) { return i.over ? 1e7 - i.left : i.start === null ? 1e6 : -i.start; })
     };
-    var now = list.querySelector(".nl-now .nl-grid");
-    if (now) all.filter(function (i) { return inSeason(i.card); }).sort(by(function (i) { return monthsLeft(i.card); })).forEach(function (i) { now.append(i.card); });
-    else ["a", "b", "c"].forEach(function (g) {
+    if (list.querySelector(".nl-a")) ["a", "b", "c"].forEach(function (g) {
       var box = list.querySelector(".nl-" + g + " .nl-grid");
       all.filter(function (i) { return i.group === g; }).sort(order[g]).forEach(function (i) { box.append(i.card); });
     });
