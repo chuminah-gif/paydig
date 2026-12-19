@@ -1467,7 +1467,11 @@ h1, h2, h3, h4 {
 @media (max-width: 1140px) { .logo .logo-tag { display: none; } }
 
 /* 한글 제목이 단어 중간에서 끊기지 않도록 */
-h1, h2, h3 { word-break: keep-all; overflow-wrap: break-word; }
+h1, h2, h3 { word-break: keep-all; overflow-wrap: break-word; text-wrap: balance; }
+/* 마지막 줄에 한두 글자만 남지 않게 */
+body { word-break: keep-all; overflow-wrap: break-word; }
+p, li, td, th, .hint { text-wrap: pretty; }
+label, .nl-key, .case-title, .calc-tabs button { text-wrap: balance; word-break: keep-all; }
 
 /* ---------- 연말정산 단계 안내 ---------- */
 .tax-steps { margin: 0 0 20px; max-width: 760px; }
