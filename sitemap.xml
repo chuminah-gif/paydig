@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.paydig.co.kr/</loc><lastmod>2026-11-23</lastmod><priority>1.0</priority></url>
+  <url><loc>https://www.paydig.co.kr/</loc><lastmod>2026-12-19</lastmod><priority>1.0</priority></url>
   <url><loc>https://www.paydig.co.kr/calculators/salary-net</loc><lastmod>2026-11-15</lastmod><priority>0.95</priority></url>
   <url><loc>https://www.paydig.co.kr/calculators/minimum-wage</loc><lastmod>2026-11-15</lastmod><priority>0.95</priority></url>
   <url><loc>https://www.paydig.co.kr/calculators/four-insurance</loc><lastmod>2026-11-15</lastmod><priority>0.9</priority></url>
@@ -12,7 +12,7 @@
   <url><loc>https://www.paydig.co.kr/calculators/annual-leave</loc><lastmod>2026-11-15</lastmod><priority>0.85</priority></url>
   <url><loc>https://www.paydig.co.kr/calculators/parental-leave</loc><lastmod>2026-11-15</lastmod><priority>0.85</priority></url>
   <url><loc>https://www.paydig.co.kr/calculators/industrial-accident</loc><lastmod>2026-11-15</lastmod><priority>0.85</priority></url>
-  <url><loc>https://www.paydig.co.kr/calculators/year-end-tax</loc><lastmod>2026-11-15</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.paydig.co.kr/calculators/year-end-tax</loc><lastmod>2026-12-19</lastmod><priority>0.9</priority></url>
   <url><loc>https://www.paydig.co.kr/calculators/national-pension</loc><lastmod>2026-11-15</lastmod><priority>0.9</priority></url>
   <url><loc>https://www.paydig.co.kr/calculators/civil-servant-pension</loc><lastmod>2026-11-15</lastmod><priority>0.9</priority></url>
   <url><loc>https://www.paydig.co.kr/calculators/military-pension</loc><lastmod>2026-11-15</lastmod><priority>0.9</priority></url>
@@ -24,7 +24,7 @@
   <url><loc>https://www.paydig.co.kr/calculators/personal-pension</loc><lastmod>2026-11-15</lastmod><priority>0.9</priority></url>
   <url><loc>https://www.paydig.co.kr/simulation</loc><lastmod>2026-11-15</lastmod><priority>0.9</priority></url>
   <url><loc>https://www.paydig.co.kr/calculators/retirement-dashboard</loc><lastmod>2026-11-15</lastmod><priority>0.85</priority></url>
-  <url><loc>https://www.paydig.co.kr/guide/</loc><lastmod>2026-11-07</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.paydig.co.kr/guide/</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.paydig.co.kr/guide/national-pension-guide</loc><lastmod>2026-11-19</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.paydig.co.kr/guide/civil-servant-pension-guide</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.paydig.co.kr/guide/military-pension-guide</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
@@ -33,8 +33,9 @@
   <url><loc>https://www.paydig.co.kr/guide/private-pension-guide</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.paydig.co.kr/guide/national-pension-lookup-guide</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.paydig.co.kr/guide/pension-income-tax-guide</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.paydig.co.kr/guide/income-deduction-guide</loc><lastmod>2026-10-05</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.paydig.co.kr/guide/income-deduction-guide</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.paydig.co.kr/guide/year-end-tax-prep-guide</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.paydig.co.kr/guide/year-end-tax-documents-guide</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.paydig.co.kr/guide/income-tax-rate-guide</loc><lastmod>2026-09-30</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.paydig.co.kr/guide/industrial-accident-guide</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.paydig.co.kr/guide/health-insurance-guide</loc><lastmod>2026-10-02</lastmod><priority>0.7</priority></url>
@@ -46,7 +47,7 @@
   <url><loc>https://www.paydig.co.kr/guide/severance-pay-guide</loc><lastmod>2026-11-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.paydig.co.kr/guide/mid-year-resignation-tax-guide</loc><lastmod>2026-10-24</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.paydig.co.kr/guide/bonus-tax-guide</loc><lastmod>2026-11-28</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.paydig.co.kr/guide/year-end-tax-preview-guide</loc><lastmod>2026-11-07</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.paydig.co.kr/guide/year-end-tax-preview-guide</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.paydig.co.kr/guide/four-insurance-eligibility-guide</loc><lastmod>2026-10-26</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.paydig.co.kr/guide/annual-leave-guide</loc><lastmod>2026-11-10</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.paydig.co.kr/guide/weekly-holiday-pay-guide</loc><lastmod>2026-11-09</lastmod><priority>0.8</priority></url>
@@ -66,7 +67,7 @@
   <url><loc>https://www.paydig.co.kr/news/2027-long-term-care-rate</loc><lastmod>2026-11-01</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.paydig.co.kr/news/2026-unemployment-benefit-reform</loc><lastmod>2026-11-21</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.paydig.co.kr/news/2026-eitc-late-application</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.paydig.co.kr/news/2026-year-end-tax-preview-open</loc><lastmod>2026-11-07</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.paydig.co.kr/news/2026-year-end-tax-preview-open</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.paydig.co.kr/news/2026-regional-health-premium-november</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.paydig.co.kr/news/2026-infertility-leave-paid-4days</loc><lastmod>2026-12-01</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.paydig.co.kr/news/2027-youth-first-pension-premium</loc><lastmod>2026-11-19</lastmod><priority>0.7</priority></url>
