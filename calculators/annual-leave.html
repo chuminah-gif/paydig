@@ -6,17 +6,17 @@
 <meta name="google-adsense-account" content="ca-pub-9392282410784308">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9392282410784308" crossorigin="anonymous"></script>
 <title>연차수당 계산기 | 연차 발생일수·미사용 연차수당 - 페이딕</title>
-<meta name="description" content="근속기간과 월급을 입력하면 근로기준법 제60조 기준 연차 발생일수와 미사용 연차수당을 계산해주는 무료 연차수당 계산기입니다." />
+<meta name="description" content="입사일과 월급을 입력하면 근로기준법 제60조 기준 연차 발생일수와 미사용 연차수당을 계산해주는 무료 연차수당 계산기입니다." />
 <link rel="canonical" href="https://www.paydig.co.kr/calculators/annual-leave" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="페이딕" />
 <meta property="og:title" content="연차수당 계산기 | 연차 발생일수·미사용 연차수당 - 페이딕" />
-<meta property="og:description" content="근속기간과 월급을 입력하면 근로기준법 제60조 기준 연차 발생일수와 미사용 연차수당을 계산해주는 무료 연차수당 계산기입니다." />
+<meta property="og:description" content="입사일과 월급을 입력하면 근로기준법 제60조 기준 연차 발생일수와 미사용 연차수당을 계산해주는 무료 연차수당 계산기입니다." />
 <meta property="og:url" content="https://www.paydig.co.kr/calculators/annual-leave" />
 <meta property="og:locale" content="ko_KR" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="연차수당 계산기 | 연차 발생일수·미사용 연차수당 - 페이딕" />
-<meta name="twitter:description" content="근속기간과 월급을 입력하면 근로기준법 제60조 기준 연차 발생일수와 미사용 연차수당을 계산해주는 무료 연차수당 계산기입니다." />
+<meta name="twitter:description" content="입사일과 월급을 입력하면 근로기준법 제60조 기준 연차 발생일수와 미사용 연차수당을 계산해주는 무료 연차수당 계산기입니다." />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
 <link rel="stylesheet" href="../css/style.css?v=20261225" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -28,7 +28,7 @@
 <meta property="og:image:height" content="630" />
 <meta name="twitter:image" content="https://www.paydig.co.kr/og-image.png" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.paydig.co.kr/"},{"@type":"ListItem","position":2,"name":"연차수당 계산기","item":"https://www.paydig.co.kr/calculators/annual-leave"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"연차수당 계산기","url":"https://www.paydig.co.kr/calculators/annual-leave","description":"근속기간과 월급을 입력하면 근로기준법 제60조 기준 연차 발생일수와 미사용 연차수당을 계산해주는 무료 연차수당 계산기입니다.","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"연차수당 계산기","url":"https://www.paydig.co.kr/calculators/annual-leave","description":"입사일과 월급을 입력하면 근로기준법 제60조 기준 연차 발생일수와 미사용 연차수당을 계산해주는 무료 연차수당 계산기입니다.","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 </head>
 <body>
 
@@ -102,7 +102,7 @@
   <div class="container">
     <p class="breadcrumb"><a href="../">홈</a> / 연차수당 계산기</p>
     <h1>연차수당 계산기</h1>
-    <p>근속기간과 월급을 입력하면 연차 발생일수와 미사용 연차수당을 계산합니다.</p>
+    <p>입사일과 월급을 입력하면 연차 발생일수와 미사용 연차수당을 계산합니다.</p>
     <p class="page-updated">2026년 적용 기준 · 최종 확인 2026년 12월</p>
   </div>
 </section>
@@ -113,10 +113,29 @@
       <h2>정보 입력</h2>
       <p class="card-sub">입력하신 정보는 저장되지 않으며 브라우저 안에서만 계산됩니다.</p>
 
+      <div class="mode-date">
+        <div class="field">
+          <label for="hireDate">입사일</label>
+          <input type="date" id="hireDate" min="1960-01-01" max="2070-12-31" />
+        </div>
+
+        <div class="field">
+          <label for="lastDate">기준일</label>
+          <input type="date" id="lastDate" min="1990-01-01" max="2090-12-31" />
+          <div class="hint">퇴사한다면 마지막 근무일을 넣으세요. 다니는 중이면 오늘 날짜 그대로 두면 됩니다.</div>
+        </div>
+
+        <button type="button" class="text-btn" onclick="setInputMode('period')">근속기간을 알고 있어요. 기간으로 입력하기</button>
+      </div>
+
+      <div class="mode-period" style="display:none;">
       <div class="field">
         <label for="serviceYears">근속기간 (년)</label>
         <input type="number" id="serviceYears" placeholder="예: 3" min="0" step="0.1" />
         <div class="hint">1년 미만이면 소수로 입력하세요. (예: 8개월 = 0.67)</div>
+      </div>
+
+        <button type="button" class="text-btn" onclick="setInputMode('date')">입사일로 입력하기</button>
       </div>
 
       <div class="field">
@@ -251,8 +270,20 @@
 <script src="../js/calculators.js?v=20261221"></script>
 <script src="../js/main.js?v=20261223"></script>
 <script>
+document.getElementById("lastDate").value = formatDateInput(new Date());
+
 function runAnnualLeaveCalc() {
-  var serviceYears = getNumberValue("serviceYears");
+  var service = null, serviceYears = getNumberValue("serviceYears");
+  if (inputMode === "date") {
+    service = readCompanyService("hireDate", "lastDate");
+    if (service.error) {
+      showError("resultCard", "입사일과 기준일을 확인해 주세요. 기준일은 입사일보다 뒤여야 합니다.");
+      return;
+    }
+    // 연차는 1개월·1년을 채운 다음 날에도 근로관계가 있어야 생기므로 기준일 당일은 채운 기간에 넣지 않는다
+    service.months = completedMonths(service.hire, service.last);
+    serviceYears = service.months / 12;
+  }
   var monthlyWage = getNumberValue("monthlyWage");
   var usedDays = getNumberValue("usedDays");
 
@@ -273,12 +304,20 @@ function runAnnualLeaveCalc() {
   html += '</div>';
 
   html += '<table class="result-table">';
-  html += '<tr><th>연차 발생일수</th><td>' + result.totalDays + '일<div class="table-formula">' + (serviceYears < 1 ? "근속 " + serviceYears + "년 × 12개월(최대 11일)" : "기본 15일 + 2년마다 1일 가산(최대 25일)") + '</div></td></tr>';
+  if (service) html += companyServiceRowHtml(service, '근속기간');
+  html += '<tr><th>연차 발생일수</th><td>' + result.totalDays + '일<div class="table-formula">' + (serviceYears < 1 ? (service ? "1개월 개근마다 1일 × " + service.months + "개월(최대 11일)" : "근속 " + serviceYears + "년 × 12개월(최대 11일)") : "기본 15일 + 2년마다 1일 가산(최대 25일)") + '</div></td></tr>';
   html += '<tr><th>사용한 연차</th><td>' + result.usedDays + '일</td></tr>';
   html += '<tr><th>미사용 연차</th><td>' + result.unusedDays + '일<div class="table-formula">' + result.totalDays + '일 − ' + result.usedDays + '일</div></td></tr>';
   html += '<tr><th>1일 통상임금(근사)</th><td>' + formatWon(result.dailyOrdinaryWage) + '<div class="table-formula">월급 ÷ 209시간 × 8시간</div></td></tr>';
   html += '<tr><th>미사용 연차수당</th><td><strong>' + formatWon(result.allowance) + '</strong><div class="table-formula">' + formatWon(result.dailyOrdinaryWage) + ' × ' + result.unusedDays + '일</div></td></tr>';
   html += '</table>';
+
+  if (service && service.months === 12 && service.last.getTime() === addYears(service.hire, 1).getTime()) {
+    html += '<div class="disclaimer-box" style="margin-bottom:14px;"><span class="mark">ℹ</span><span>입사 1년이 되는 날까지 근무해 15일이 생긴 것으로 계산했습니다. 마지막 근무일이 하루라도 빠르면 15일은 생기지 않습니다.</span></div>';
+  }
+  if (service && service.months >= 12 && service.months < 24) {
+    html += '<div class="disclaimer-box" style="margin-bottom:14px;"><span class="mark">ℹ</span><span>입사 첫해에 한 달마다 생긴 연차(최대 11일)는 위 일수에 들어 있지 않습니다. 그때 못 쓰고 수당도 받지 못한 날이 있으면 따로 더해야 합니다.</span></div>';
+  }
 
   html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>통상임금은 월급 ÷ 209시간 × 8시간으로 근사한 참고용 추정치이며, 회사의 통상임금 산정 기준에 따라 실제와 차이가 있을 수 있습니다.</span></div>';
 

@@ -41,22 +41,30 @@ function nationalPensionPeriodTerm(year, A, B) {
   return 1.29 * (A + B);
 }
 
+// 가입 구간 [시작, 끝] 목록(소수 연도). segments가 있으면 그대로, 없으면 startYear부터 끊김 없이 이어졌다고 본다.
+function nationalSegments(totalMonths, startYear, segments) {
+  if (segments && segments.length) return segments;
+  return startYear >= 1988 ? [[startYear, startYear + totalMonths / 12]] : null;
+}
+
+// 구간을 해마다 잘라 fn(연도) 값을 기간으로 가중평균한다
+function averageBySegments(segments, fn) {
+  var sum = 0, total = 0;
+  segments.forEach(function (seg) {
+    for (var y = Math.floor(seg[0]); y < seg[1] - 1e-9; y++) {
+      var span = Math.min(seg[1], y + 1) - Math.max(seg[0], y);
+      sum += fn(y) * span; total += span;
+    }
+  });
+  return sum / total;
+}
+
 // startYear: 가입 시작 연도(선택, 가입이 끊김 없이 이어졌다고 가정). 없으면 전 기간 1.29
-function calcNationalBasicMonthly(totalMonths, avgIncomeMonthly, startYear) {
+function calcNationalBasicMonthly(totalMonths, avgIncomeMonthly, startYear, segments) {
   var years = totalMonths / 12;
   var A = NATIONAL_PENSION_A_2026, B = avgIncomeMonthly;
-  var term;
-  if (startYear >= 1988) {
-    var sum = 0, remaining = years, y = Math.floor(startYear), pos = startYear;
-    while (remaining > 1e-9) {
-      var span = Math.min(remaining, (y + 1) - pos);
-      sum += nationalPensionPeriodTerm(y, A, B) * span;
-      remaining -= span; pos = y + 1; y += 1;
-    }
-    term = sum / years;
-  } else {
-    term = 1.29 * (A + B);
-  }
+  var segs = nationalSegments(totalMonths, startYear, segments);
+  var term = segs ? averageBySegments(segs, function (y) { return nationalPensionPeriodTerm(y, A, B); }) : 1.29 * (A + B);
   // 월 연금액 = 기본연금액(연) ÷ 12. 지급률(10~20년 50%+연 5%p)·20년 초과 가산(연 5%p)은 모두 가입연수 ÷ 20 과 같음
   var monthly = term / 12 * (years / 20);
   return clampNonNegative(Math.min(monthly, B));
@@ -66,8 +74,8 @@ function calcNationalBasicMonthly(totalMonths, avgIncomeMonthly, startYear) {
    연계노령연금액 = 기본연금액 × (국민연금 가입기간 ÷ 20)   (찾기쉬운 생활법령정보, 1년 미만 월수는 1/12년)
    기본연금액은 가입기간 20년 미만이면 가입기간과 무관한 1.29(A+B)/12 이므로 위 식과 같은 값입니다.
    가입 시점별 계수와 미래 A값은 반영하지 않은 개략 추정입니다. */
-function calcNationalLinkedPension(totalMonths, avgIncomeMonthly, startYear) {
-  return calcNationalBasicMonthly(totalMonths, avgIncomeMonthly, startYear);
+function calcNationalLinkedPension(totalMonths, avgIncomeMonthly, startYear, segments) {
+  return calcNationalBasicMonthly(totalMonths, avgIncomeMonthly, startYear, segments);
 }
 
 function nationalContributionRate(year) {
@@ -78,15 +86,9 @@ function nationalContributionRate(year) {
 }
 
 // 낸 보험료 총액 개략치: 가입 시작 연도가 없으면 현행 9%를 전 기간에 적용
-function nationalContributionTotal(totalMonths, avgIncomeMonthly, startYear) {
-  if (!(startYear >= 1988)) return avgIncomeMonthly * 0.09 * totalMonths;
-  var total = 0, remaining = totalMonths / 12, y = Math.floor(startYear), pos = startYear;
-  while (remaining > 1e-9) {
-    var span = Math.min(remaining, (y + 1) - pos);
-    total += avgIncomeMonthly * nationalContributionRate(y) * span * 12;
-    remaining -= span; pos = y + 1; y += 1;
-  }
-  return total;
+function nationalContributionTotal(totalMonths, avgIncomeMonthly, startYear, segments) {
+  var segs = nationalSegments(totalMonths, startYear, segments);
+  return avgIncomeMonthly * totalMonths * (segs ? averageBySegments(segs, nationalContributionRate) : 0.09);
 }
 
 function calcNationalPension(input) {
@@ -107,13 +109,17 @@ function calcNationalPension(input) {
       totalMonths: totalMonths,
       eligible: false,
       // 사업장가입자 기준 낸 보험료 총액(본인+사업주)의 개략치(이자 미반영). 가입 시작 연도를 입력하면 연도별 요율(1988~92년 3%, 93~97년 6%, 98~2025년 9%, 2026년 9.5%)을 적용
-      refundEstimate: nationalContributionTotal(totalMonths, avgIncomeMonthly, input.startYear),
+      refundEstimate: nationalContributionTotal(totalMonths, avgIncomeMonthly, input.startYear, input.segments),
       // 공적연금 연계 시 국민연금 몫(연계노령연금) 개략 추정
-      linkedMonthly: calcNationalLinkedPension(totalMonths, avgIncomeMonthly, input.startYear)
+      linkedMonthly: calcNationalLinkedPension(totalMonths, avgIncomeMonthly, input.startYear, input.segments)
     };
   }
 
-  var baseMonthly = calcNationalBasicMonthly(totalMonths, avgIncomeMonthly, input.startYear);
+  // 2001년 이전 가입기간: 직접 적었으면 그 값, 아니면 가입 구간에서 2002년 전 비율로 구한다
+  var segs = nationalSegments(totalMonths, input.startYear, input.segments);
+  var pre2002Years = input.pre2002Years > 0 ? input.pre2002Years : segs ? averageBySegments(segs, function (y) { return y < 2002 ? 1 : 0; }) * totalMonths / 12 : 0;
+
+  var baseMonthly = calcNationalBasicMonthly(totalMonths, avgIncomeMonthly, input.startYear, input.segments);
 
   // 조기노령연금: 수급개시연령보다 1년 앞당길 때마다 6%(월 0.5%) 감액, 최대 5년(30%)
   // 연기연금: 1년 늦출 때마다 7.2%(월 0.6%) 가산, 최대 5년(36%)
@@ -128,7 +134,7 @@ function calcNationalPension(input) {
     shiftYears: shift,
     adjustFactor: adjustFactor,
     totalMonths: totalMonths,
-    taxableRatio: publicPensionTaxableRatio(totalMonths / 12, input.pre2002Years > 0 ? input.pre2002Years : (input.startYear >= 1988 ? Math.max(0, Math.min(2002, input.startYear + totalMonths / 12) - input.startYear) : 0)),
+    taxableRatio: publicPensionTaxableRatio(totalMonths / 12, pre2002Years),
     startYear: input.startYear >= 1988 ? input.startYear : null,
     eligible: true
   };
@@ -239,6 +245,174 @@ function publicRetirementDate(birth, kind) {
     return new Date(m >= 9 ? y + 1 : y, 2, 0);
   }
   return m <= 6 ? new Date(y, 5, 30) : new Date(y, 11, 31);
+}
+
+/* 사무직원 등 일반 정년 60세(달 말일로 어림). 회사마다 달라 사용자가 고칠 수 있게 쓴다. */
+function companyRetirementDate(birth) {
+  var d = addYears(birth, 60);
+  return new Date(d.getFullYear(), d.getMonth() + 1, 0);
+}
+
+/* 군인 현역정년(군인사법 제8조)과 정년 전역일(제36조: 정년이 되는 달의 다음 달 말일).
+   연령정년과 임용일부터 세는 근속정년 중 빠른 쪽을 쓴다. 장성급 계급정년은 반영하지 않는다. */
+var MILITARY_RETIREMENT = {
+  general: [58, 0], colonel: [56, 35], ltcolonel: [53, 32], major: [50, 24], captain: [43, 15],
+  warrant: [55, 32], sergeantmajor: [55, 0], master: [53, 0], sergeant: [45, 0], staff: [40, 0]
+};
+// 소령 연령정년은 단계적으로 늘어난다(군인사법 시행령 제61조의2): 2024~26년 46세, 2027~29년 47세, 2030~32년 48세, 2033~35년 49세, 이후 50세
+function majorAgeLimitDate(birth) {
+  for (var age = 45; age < 50; age++) {
+    var d = addYears(birth, age), y = d.getFullYear();
+    if (age >= (y < 2024 ? 45 : Math.min(50, 46 + Math.floor((y - 2024) / 3)))) return d;
+  }
+  return addYears(birth, 50);
+}
+
+function militaryRetirementDate(birth, hire, rank) {
+  var r = MILITARY_RETIREMENT[rank] || MILITARY_RETIREMENT.master;
+  var d = rank === "major" ? majorAgeLimitDate(birth) : addYears(birth, r[0]);
+  if (r[1] && hire && addYears(hire, r[1]) < d) d = addYears(hire, r[1]);
+  return new Date(d.getFullYear(), d.getMonth() + 2, 0);
+}
+
+/* 통합 계산기의 구분(계급) 목록. 각 연금 계산기 페이지의 선택 목록과 같게 유지한다 */
+var OCCUPATIONAL_KINDS = {
+  civilServant: [["general", "일반 공무원 (정년 60세)"], ["teacher", "유·초·중·고 교사 (정년 62세)"], ["professor", "대학 교원 (정년 65세)"]],
+  privateSchool: [["teacher", "유·초·중·고 교사 (정년 62세)"], ["professor", "대학 교원 (정년 65세)"], ["general", "사무직원 (정년 60세)"]],
+  military: [["master", "상사 (연령정년 53세)"], ["sergeantmajor", "원사 (55세)"], ["sergeant", "중사 (45세)"], ["staff", "하사 (40세)"], ["warrant", "준위 (55세 또는 근속 32년)"], ["captain", "대위 이하 (43세 또는 근속 15년)"], ["major", "소령 (46~50세 또는 근속 24년)"], ["ltcolonel", "중령 (53세 또는 근속 32년)"], ["colonel", "대령 (56세 또는 근속 35년)"], ["general", "준장 (58세)"]]
+};
+
+function occupationalRetirementDate(type, birth, hire, kind) {
+  return type === "military" ? militaryRetirementDate(birth, hire, kind) : publicRetirementDate(birth, kind);
+}
+
+// a부터 b 전날까지 채운 개월 수(해당하는 날이 없는 달은 말일까지 채워야 한 달, 민법 제160조)
+function completedMonths(a, b) {
+  var n = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
+  if (b.getDate() < a.getDate()) n -= 1;
+  return Math.max(0, n);
+}
+
+function monthsText(months) {
+  return Math.floor(months / 12) + "년 " + (months % 12) + "개월";
+}
+
+/* 입력 방식 전환: 날짜로 입력(.mode-date)과 기간으로 입력(.mode-period) */
+var inputMode = "date";
+function setInputMode(mode) {
+  inputMode = mode;
+  document.querySelectorAll(".mode-date").forEach(function (el) { el.style.display = mode === "date" ? "" : "none"; });
+  document.querySelectorAll(".mode-period").forEach(function (el) { el.style.display = mode === "period" ? "" : "none"; });
+}
+
+/* 퇴직일처럼 자동으로 채우되 고칠 수 있는 날짜 칸.
+   auto()가 돌려준 날짜로 채우고, 사용자가 고친 뒤에는 덮어쓰지 않는다. */
+var autoDates = {};
+function bindAutoDate(o) {
+  var input = document.getElementById(o.id), hint = document.getElementById(o.hintId);
+  var edited = false;
+  function refresh() {
+    var auto = o.auto();
+    if (!auto) return;
+    var value = formatDateInput(auto);
+    if (!edited) input.value = value;
+    if (input.value === value) {
+      edited = false;
+      hint.textContent = typeof o.filled === "function" ? o.filled() : o.filled;
+    } else {
+      hint.innerHTML = '직접 고친 날짜로 계산합니다. <button type="button" class="text-btn" onclick="autoDates[\'' + o.id + '\'].reset()">' + o.resetText + '</button>';
+    }
+  }
+  o.watch.forEach(function (id) { document.getElementById(id).addEventListener("change", refresh); });
+  input.addEventListener("change", function () { edited = input.value !== ""; refresh(); });
+  autoDates[o.id] = { refresh: refresh, reset: function () { edited = false; refresh(); } };
+}
+
+/* 공무원·사학·군인연금 재직(복무)기간 읽기. ids는 입력칸 id 모음 */
+var OCC_IDS = { birth: "birthDate", hire: "hireDate", kind: "jobKind", retire: "retireDate", add: "addMonths", years: "joinYears", months: "joinMonths", retireYear: "retireYear", birthYear: "birthYear" };
+function readOccupationalService(type, ids) {
+  ids = ids || OCC_IDS;
+  var isMilitary = type === "military";
+  var hireName = isMilitary ? "임관(임용)일" : type === "privateSchool" ? "임용일" : "입직일", retireName = isMilitary ? "전역(예정)일" : "퇴직(예정)일";
+  if (inputMode === "period") {
+    var y = getNumberValue(ids.retireYear);
+    var months = getNumberValue(ids.years) * 12 + getNumberValue(ids.months);
+    return { months: months, ownMonths: months, retirePoint: y, retireYear: y, birthYear: getNumberValue(ids.birthYear) || 0 };
+  }
+  var birth = parseDateInput(ids.birth), hire = parseDateInput(ids.hire), retire = parseDateInput(ids.retire);
+  if (!birth || !hire || !retire) return { error: "생년월일, " + hireName + ", " + retireName + "을 모두 입력해 주세요." };
+  if (ageOn(birth, hire) < 15) return { error: "생년월일과 " + hireName + "을 다시 확인해 주세요." };
+  if (retire <= hire) return { error: retireName + "은 " + hireName + "보다 뒤여야 합니다." };
+  // 사립학교교직원 연금법 제31조제3항: 정년을 넘겨 재직한 기간은 재직기간에서 제외
+  var limit = type === "privateSchool" ? publicRetirementDate(birth, document.getElementById(ids.kind).value) : null;
+  var capped = !!limit && retire > limit;
+  if (capped && limit <= hire) return { error: "정년을 넘겨 임용된 기간은 사학연금 재직기간에 들어가지 않습니다." };
+  var p = servicePeriod(hire, capped ? limit : retire);
+  return {
+    months: p.months + Math.max(0, Math.round(getNumberValue(ids.add))), ownMonths: p.months,
+    retirePoint: p.retirePoint, retireYear: retire.getFullYear(), birthYear: birth.getFullYear(),
+    hire: hire, retire: retire, birth: birth, cappedAt: capped ? limit : null
+  };
+}
+
+function serviceRowHtml(service, totalMonths, label, addedName) {
+  var added = service.months - service.ownMonths;
+  return '<tr><th>' + label + '</th><td>' + monthsText(totalMonths) +
+    (service.hire ? '<div class="table-formula">' + formatDateKo(service.hire) + ' ~ ' + formatDateKo(service.cappedAt || service.retire) + (added > 0 ? ' + ' + (addedName || '군 복무') + ' ' + added + '개월' : '') + '</div>' : '') +
+    (service.cappedAt ? '<div class="table-formula">정년을 넘겨 일한 기간은 법에 따라 연금 재직기간에서 뺐습니다</div>' : '') + '</td></tr>';
+}
+
+/* 국민연금 가입기간 읽기 (국민연금법 제12조·제17조)
+   처음 가입한 달의 다음 달부터 만 60세가 되는 달까지 세고, 보험료를 안 낸 기간은 뺀다(1일에 가입했다면 1개월 더 길다).
+   exclude({from, to}: 월 번호)가 있으면 직역연금 재직기간과 겹치는 달도 뺀다. 안 낸 기간은 시기를 모르므로 전체에 고르게 있었다고 본다. */
+function readNationalJoin(ids, exclude) {
+  if (inputMode === "period") {
+    return { months: getNumberValue(ids.years) * 12 + getNumberValue(ids.months), startYear: getNumberValue(ids.startYear), pre2002Years: getNumberValue(ids.pre2002), birthYear: ids.birthYear ? getNumberValue(ids.birthYear) : 0 };
+  }
+  var birth = parseDateInput(ids.birth), fromYear = getNumberValue(ids.fromYear), fromMonth = getNumberValue(ids.fromMonth);
+  if (!birth || !fromYear || !(fromMonth >= 1 && fromMonth <= 12)) return { error: "생년월일과 국민연금에 처음 가입한 연도·월을 입력해 주세요." };
+  if (fromYear < 1988 || fromYear < birth.getFullYear() + 15) return { error: "국민연금에 처음 가입한 연도를 다시 확인해 주세요." };
+  var from = fromYear * 12 + fromMonth; // 0부터 센 월 번호라 이미 다음 달을 가리킨다
+  var end = (birth.getFullYear() + 60) * 12 + birth.getMonth();
+  var parts = [[from, end]], overlap = 0;
+  if (exclude && exclude.to >= from && exclude.from <= end) {
+    parts = [[from, exclude.from - 1], [exclude.to + 1, end]].filter(function (p) { return p[1] >= p[0]; });
+  }
+  var span = parts.reduce(function (s, p) { return s + p[1] - p[0] + 1; }, 0);
+  overlap = end - from + 1 - span;
+  var gap = Math.max(0, Math.round(getNumberValue(ids.gapYears) * 12 + getNumberValue(ids.gapMonths)));
+  if (end < from) return { error: "처음 가입한 때가 만 60세 이후입니다. 아래 기간으로 입력하기를 이용해 주세요." };
+  if (span <= 0) return { error: "직역연금 재직기간과 겹치지 않는 국민연금 가입기간이 없습니다." };
+  if (gap >= span) return { error: "보험료를 안 낸 기간이 전체 가입기간보다 깁니다. 다시 확인해 주세요." };
+  return {
+    months: span - gap, gap: gap, overlap: overlap, birth: birth, birthYear: birth.getFullYear(),
+    startYear: fromYear, pre2002Years: 0, firstText: fromYear + "년 " + fromMonth + "월", endText: (birth.getFullYear() + 60) + "년 " + (birth.getMonth() + 1) + "월",
+    segments: parts.map(function (p) { return [p[0] / 12, (p[1] + 1) / 12]; })
+  };
+}
+
+function nationalJoinNoteHtml(join) {
+  if (!join.birth) return '';
+  return '<div class="table-formula">' + join.firstText + ' 가입 ~ 만 60세가 되는 ' + join.endText + (join.gap > 0 ? ', 안 낸 ' + monthsText(join.gap) + ' 제외' : '') + '</div>';
+}
+
+/* 회사 근속기간 읽기: 입사일부터 마지막 근무일까지(양 끝 포함) */
+function readCompanyService(hireId, lastId) {
+  var hire = parseDateInput(hireId), last = parseDateInput(lastId);
+  if (!hire || !last) return { error: "입사일과 마지막 근무일을 모두 입력해 주세요." };
+  if (last < hire) return { error: "마지막 근무일은 입사일보다 뒤여야 합니다." };
+  var after = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1);
+  var months = completedMonths(hire, after);
+  var full = Math.floor(months / 12);
+  return {
+    hire: hire, last: last, months: months, days: Math.round((after - hire) / 86400000),
+    taxYears: full + (new Date(hire.getFullYear() + full, hire.getMonth(), hire.getDate()) < after ? 1 : 0)
+  };
+}
+
+function companyServiceRowHtml(service, label, prevMonths) {
+  return '<tr><th>' + label + '</th><td>' + monthsText(service.months + (prevMonths || 0)) +
+    (service.hire ? '<div class="table-formula">' + formatDateKo(service.hire) + ' ~ ' + formatDateKo(service.last) + (prevMonths > 0 ? ' + 이전 직장 ' + monthsText(prevMonths) : '') + '</div>' : '') + '</td></tr>';
 }
 
 /* -------------------------------------------------------------------------
@@ -555,18 +729,20 @@ function calcOccupationalPension(input) {
    ------------------------------------------------------------------------- */
 function calcRetirementDB(input) {
   var avgMonthlyWage = input.avgMonthlyWageManwon * 10000;
-  var years = input.years + input.months / 12;
+  // 날짜를 알면 퇴직금 계산기와 같이 재직일수 ÷ 365, 기간만 알면 년·개월로 계산
+  var years = input.days > 0 ? input.days / 365 : input.years + input.months / 12;
 
   if (avgMonthlyWage <= 0 || years <= 0) {
     return { error: "평균 월급여와 근속기간을 올바르게 입력해 주세요." };
   }
 
   var lumpSum = avgMonthlyWage * years;
-  var eligible = years >= 1; // 1년 미만 재직 시 퇴직금 지급 의무 없음
+  var eligible = input.days > 0 ? input.months >= 12 : years >= 1; // 1년 미만 재직 시 퇴직금 지급 의무 없음
 
   return {
     lumpSum: clampNonNegative(lumpSum),
     years: years,
+    taxYears: input.taxYears || years,
     eligible: eligible
   };
 }
@@ -1358,7 +1534,7 @@ function calcOvertimePay(input) {
    1년 이상: 기본 15일 + 최초 1년 초과 매 2년마다 1일 가산 (최대 25일)
    ------------------------------------------------------------------------- */
 function annualLeaveDays(serviceYears) {
-  if (serviceYears < 1) return Math.min(11, Math.floor(serviceYears * 12));
+  if (serviceYears < 1) return Math.min(11, Math.floor(serviceYears * 12 + 1e-9));
   var bonus = Math.floor((serviceYears - 1) / 2);
   return Math.min(25, 15 + bonus);
 }

@@ -129,7 +129,18 @@
     <div>
       <div class="card" style="margin-bottom:16px;">
         <h2 style="margin-bottom:4px;">공통 설정</h2>
-        <p class="card-sub">퇴직연금·개인연금처럼 목돈으로 쌓이는 항목을 몇 년에 걸쳐, 몇 살부터 나눠 받을지 정합니다.</p>
+        <p class="card-sub">모든 연금에 같이 쓰는 생년월일과, 퇴직연금·개인연금을 몇 살부터 몇 년에 걸쳐 나눠 받을지 정합니다.</p>
+        <div class="mode-date">
+          <div class="field">
+            <label for="sim-birth">생년월일</label>
+            <input type="date" id="sim-birth" min="1930-01-01" max="2012-12-31" />
+            <div class="hint">한 번만 넣으면 아래 모든 연금에 같이 쓰고, 정년퇴직일도 이 날짜로 채웁니다.</div>
+          </div>
+          <button type="button" class="text-btn" onclick="setInputMode('period')">가입·재직기간을 직접 입력하기</button>
+        </div>
+        <div class="mode-period" style="display:none;">
+          <button type="button" class="text-btn" onclick="setInputMode('date')">생년월일·입사일로 입력하기</button>
+        </div>
         <div class="field">
           <label for="payoutYears">퇴직연금·개인연금 수령 희망 기간 (년)</label>
           <input type="number" id="payoutYears" value="20" min="1" max="40" />
@@ -147,7 +158,25 @@
           <span class="tag">공적연금</span>
         </div>
         <div class="sim-section-body">
-          <div class="field">
+          <div class="mode-date">
+            <div class="field">
+              <label for="nat-fromYear">국민연금에 처음 가입한 때</label>
+              <div class="field-row">
+                <input type="number" id="nat-fromYear" placeholder="연도 (예: 2010)" />
+                <input type="number" id="nat-fromMonth" placeholder="월" aria-label="처음 가입한 월" />
+              </div>
+              <div class="hint">만 60세가 되는 달까지 가입하는 것으로 계산합니다. 직역연금도 함께 체크하면 재직기간과 겹치는 달은 자동으로 뺍니다.</div>
+            </div>
+            <div class="field">
+              <label for="nat-gapYears">보험료를 안 낸 기간</label>
+              <div class="field-row">
+                <input type="number" id="nat-gapYears" placeholder="년" />
+                <input type="number" id="nat-gapMonths" placeholder="개월" aria-label="보험료를 안 낸 개월" />
+              </div>
+              <div class="hint"><strong>실직·휴직 등으로 안 낸 기간은 가입기간에서 빠집니다.</strong> 앞으로 안 낼 기간도 더해서 적으세요.</div>
+            </div>
+          </div>
+          <div class="field mode-period" style="display:none;">
             <label>가입기간</label>
             <div class="field-row">
               <input type="number" id="nat-years" placeholder="년" />
@@ -159,7 +188,7 @@
             <label for="nat-income">평균 소득월액 (만원)</label>
             <input type="number" id="nat-income" placeholder="예: 320" />
           </div>
-          <div class="field">
+          <div class="field mode-period" style="display:none;">
             <label for="nat-startYear">국민연금 가입 시작 연도 (선택)</label>
             <input type="number" id="nat-startYear" placeholder="예: 1998" />
             <div class="hint">입력하면 가입기간이 끊김 없이 이어졌다고 보고 가입 시기별 산식 상수(1988~1998년 2.4, 1999~2007년 1.8 등)를 반영합니다. 비우면 2026년 기준 상수로 계산해 오래 가입한 분은 실제보다 적게 나올 수 있습니다.</div>
@@ -180,7 +209,7 @@
               <option value="5">연기연금 5년 늦춤 (36% 가산)</option>
             </select>
           </div>
-          <div class="field" style="margin-bottom:0;">
+          <div class="field mode-period" style="display:none;">
             <label for="nat-pre2002">이 중 2001년 12월 이전 가입기간 (년, 선택)</label>
             <input type="number" id="nat-pre2002" placeholder="예: 0" step="0.5" />
             <div class="hint">2002년 이후 낸 보험료에 해당하는 연금만 과세되므로 세후 금액에만 반영됩니다.</div>
@@ -204,19 +233,39 @@
             </select>
             <div class="hint">군인연금은 최소 복무기간이 20년(240개월)으로 공무원연금·사학연금(10년)보다 깁니다.</div>
           </div>
-          <div class="field">
+          <div class="mode-date">
+            <div class="field">
+              <label for="occ-hire">임용일 (군인은 임관일)</label>
+              <input type="date" id="occ-hire" min="1960-01-01" max="2070-12-31" />
+            </div>
+            <div class="field">
+              <label for="occ-kind">구분 (군인은 전역할 때 계급)</label>
+              <select id="occ-kind"></select>
+            </div>
+            <div class="field">
+              <label for="occ-retire">퇴직(전역) 예정일</label>
+              <input type="date" id="occ-retire" min="1990-01-01" max="2090-12-31" />
+              <div class="hint" id="occ-retireHint">위에 생년월일을 넣으면 정년퇴직일이 자동으로 채워집니다. 그 전에 그만둔다면 날짜를 고치세요.</div>
+            </div>
+            <div class="field">
+              <label for="occ-add">재직기간에 더한 군 복무 (개월, 선택)</label>
+              <input type="number" id="occ-add" placeholder="예: 21" />
+              <div class="hint">임용 전 현역병 복무를 신청해 재직기간에 넣은 경우만 적으세요.</div>
+            </div>
+          </div>
+          <div class="field mode-period" style="display:none;">
             <label>재직기간</label>
             <div class="field-row">
               <input type="number" id="occ-years" placeholder="년" />
               <input type="number" id="occ-months" placeholder="개월" />
             </div>
-            <div class="hint">임용(임관)일부터 퇴직(전역)일까지, 기여금(연금보험료)을 낸 기간입니다. 국민연금의 "가입기간"과 같은 개념이며, 무급휴직 등 기여금을 내지 않은 기간이 있었다면 그만큼 빼고 입력하세요.</div>
+            <div class="hint">임용(임관)일부터 퇴직(전역)일까지, 기여금(연금보험료)을 낸 기간입니다. 국민연금의 "가입기간"과 같은 개념이며, 휴직한 기간도 재직기간에 들어갑니다.</div>
           </div>
           <div class="field">
             <label for="occ-income">평균기준소득월액 (만원)</label>
             <input type="number" id="occ-income" placeholder="예: 450" />
           </div>
-          <div class="field">
+          <div class="field mode-period" style="display:none;">
             <label for="occ-retireYear">퇴직(예정) 연도</label>
             <input type="number" id="occ-retireYear" placeholder="예: 2045" />
             <div class="hint">임용(임관) 시기는 퇴직 연도에서 재직기간을 빼 추정하며, 2009년(군인연금은 2013년 6월) 이전 재직분은 종전 산식(연 2.5% 등)으로 계산합니다.</div>
@@ -245,7 +294,18 @@
               <label for="db-wage">평균 월급여 (만원)</label>
               <input type="number" id="db-wage" placeholder="예: 400" />
             </div>
-            <div class="field" style="margin-bottom:0;">
+            <div class="mode-date">
+              <div class="field">
+                <label for="db-hire">입사일</label>
+                <input type="date" id="db-hire" min="1960-01-01" max="2070-12-31" />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="db-last">마지막 근무(예정)일</label>
+                <input type="date" id="db-last" min="1990-01-01" max="2090-12-31" />
+                <div class="hint" id="db-lastHint">위에 생년월일을 넣으면 만 60세가 되는 달 말일로 채워집니다. 그 전에 퇴직한다면 날짜를 고치세요.</div>
+              </div>
+            </div>
+            <div class="field mode-period" style="display:none; margin-bottom:0;">
               <label>근속기간</label>
               <div class="field-row">
                 <input type="number" id="db-years" placeholder="년" />
@@ -470,6 +530,31 @@ document.querySelectorAll('input[name="retireType"]').forEach(function (radio) {
   });
 });
 
+// 직역연금 종류에 맞춰 구분(계급) 목록을 바꾼다
+function fillOccKinds() {
+  document.getElementById("occ-kind").innerHTML = OCCUPATIONAL_KINDS[document.getElementById("occ-type").value].map(function (k) {
+    return '<option value="' + k[0] + '">' + k[1] + '</option>';
+  }).join("");
+}
+fillOccKinds();
+document.getElementById("occ-type").addEventListener("change", fillOccKinds);
+
+bindAutoDate({
+  id: "occ-retire", hintId: "occ-retireHint", watch: ["sim-birth", "occ-hire", "occ-type", "occ-kind"],
+  auto: function () {
+    var birth = parseDateInput("sim-birth");
+    return birth && occupationalRetirementDate(document.getElementById("occ-type").value, birth, parseDateInput("occ-hire"), document.getElementById("occ-kind").value);
+  },
+  filled: "정년으로 채웠습니다. 그 전에 그만두거나 정년이 다르면 날짜를 고치세요.",
+  resetText: "정년으로 되돌리기"
+});
+bindAutoDate({
+  id: "db-last", hintId: "db-lastHint", watch: ["sim-birth"],
+  auto: function () { var birth = parseDateInput("sim-birth"); return birth && companyRetirementDate(birth); },
+  filled: "만 60세가 되는 달 말일로 채웠습니다. 회사 정년이 다르거나 그 전에 퇴직한다면 날짜를 고치세요.",
+  resetText: "만 60세로 되돌리기"
+});
+
 function runSimulation() {
   var payoutYears = getNumberValue("payoutYears") || 20;
   var startAge = getNumberValue("startAge") || 55;
@@ -483,8 +568,12 @@ function runSimulation() {
 
   var natOn = document.getElementById("chk-national").checked;
   var occOn = document.getElementById("chk-occ").checked;
-  var natMonthsIn = natOn ? getNumberValue("nat-years") * 12 + getNumberValue("nat-months") : 0;
-  var occMonthsIn = occOn ? getNumberValue("occ-years") * 12 + getNumberValue("occ-months") : 0;
+  var occService = occOn ? readOccupationalService(document.getElementById("occ-type").value, { birth: "sim-birth", hire: "occ-hire", kind: "occ-kind", retire: "occ-retire", add: "occ-add", years: "occ-years", months: "occ-months", retireYear: "occ-retireYear" }) : { months: 0 };
+  var occMonthsIn = occService.months || 0;
+  // 직역연금에 재직한 달은 국민연금 가입기간에서 뺀다
+  var occSpan = occService.hire ? { from: occService.hire.getFullYear() * 12 + occService.hire.getMonth(), to: Math.round(occService.retirePoint * 12) - 1 } : null;
+  var natJoin = natOn ? readNationalJoin({ birth: "sim-birth", fromYear: "nat-fromYear", fromMonth: "nat-fromMonth", gapYears: "nat-gapYears", gapMonths: "nat-gapMonths", years: "nat-years", months: "nat-months", startYear: "nat-startYear", pre2002: "nat-pre2002" }, occSpan) : { months: 0 };
+  var natMonthsIn = natJoin.months || 0;
   var occMinIn = document.getElementById("occ-type").value === "military" ? 240 : 120;
   // 어느 한쪽이라도 단독 수급 요건(국민연금 10년 / 직역연금 최소기간)에 못 미치고, 합산하면 연계 요건을 채우는 경우
   var linkPossible = natOn && occOn && natMonthsIn > 0 && occMonthsIn > 0 &&
@@ -492,12 +581,13 @@ function runSimulation() {
   var linkExtraPre = 0;
 
   if (natOn) {
-    var r = calcNationalPension({
-      years: getNumberValue("nat-years"),
-      months: getNumberValue("nat-months"),
+    var r = natJoin.error ? natJoin : calcNationalPension({
+      years: 0,
+      months: natJoin.months,
       avgIncomeManwon: getNumberValue("nat-income"),
-      pre2002Years: getNumberValue("nat-pre2002"),
-      startYear: getNumberValue("nat-startYear"),
+      pre2002Years: natJoin.pre2002Years,
+      startYear: natJoin.startYear,
+      segments: natJoin.segments,
       shiftYears: parseInt(document.getElementById("nat-shift").value, 10) || 0
     });
     if (r.error) { errors.push("국민연금: " + r.error); }
@@ -520,7 +610,7 @@ function runSimulation() {
     }
     else {
       totalMonthlyPreTax += r.monthly;
-      var natRow = { name: "국민연금", type: "평생 매월", amount: r.monthly, afterTax: r.monthly, taxNote: "" };
+      var natRow = { name: "국민연금", period: natJoin.birth ? "가입 " + monthsText(r.totalMonths) : "", type: "평생 매월", amount: r.monthly, afterTax: r.monthly, taxNote: "" };
       rows.push(natRow);
       pubItems.push({ monthly: r.monthly, ratio: r.taxableRatio, row: natRow });
     }
@@ -529,13 +619,14 @@ function runSimulation() {
   if (occOn) {
     var occType = document.getElementById("occ-type").value;
     var occTypeLabel = occType === "military" ? "군인연금" : occType === "privateSchool" ? "사학연금" : "공무원연금";
-    var r2 = calcOccupationalPension({
+    var r2 = occService.error ? occService : calcOccupationalPension({
       type: occType,
       prePayManwon: getNumberValue("occ-prePay"),
-      years: getNumberValue("occ-years"),
-      months: getNumberValue("occ-months"),
+      years: 0,
+      months: occMonthsIn,
+      hireYear: occService.hire ? occService.hire.getFullYear() : 0,
       avgIncomeManwon: getNumberValue("occ-income"),
-      retireYear: getNumberValue("occ-retireYear")
+      retireYear: occService.retirePoint
     });
     if (r2.error) { errors.push(occTypeLabel + ": " + r2.error); }
     else if (r2.totalMonths < occMinIn) {
@@ -543,11 +634,11 @@ function runSimulation() {
       var occLumpText;
       var occAllowanceText = "";
       if (occType === "military") {
-        var occMilLump = calcMilitaryLumpSum(r2.totalMonths, getNumberValue("occ-retireYear"), getNumberValue("occ-income") * 10000);
+        var occMilLump = calcMilitaryLumpSum(r2.totalMonths, occService.retirePoint, getNumberValue("occ-income") * 10000);
         occLumpText = occMilLump === null ? "퇴직(전역)일시금(복무 1개월 미만은 연금관리기관 확인)" : "퇴직일시금 약 " + formatWon(occMilLump);
       } else {
-        var occLump = calcSeveranceLumpSum(r2.totalMonths, getNumberValue("occ-income") * 10000, getNumberValue("occ-retireYear"));
-        var occAllowance = calcRetirementAllowance(r2.totalMonths, getNumberValue("occ-income") * 10000, getNumberValue("occ-retireYear"));
+        var occLump = calcSeveranceLumpSum(r2.totalMonths, getNumberValue("occ-income") * 10000, occService.retirePoint);
+        var occAllowance = calcRetirementAllowance(occService.ownMonths, getNumberValue("occ-income") * 10000, occService.retirePoint);
         occLumpText = occLump === null
           ? "재직 1년 미만은 기여금 반환 대상(금액은 공단 확인)"
           : "퇴직일시금 약 " + formatWon(occLump);
@@ -571,9 +662,9 @@ function runSimulation() {
         warnings.push(occTypeLabel + " 종전 구간(" + (occType === "military" ? "2013년 6월" : "2009년 12월") + " 이전 " + (Math.round(r2.detail.seg1Years * 10) / 10) + "년)의 실제 산정 기준은 당시 보수를 현재가치로 환산한 평균보수월액이라 입력하신 평균 기준소득월액보다 낮은 경우가 많습니다. 이 시뮬레이션은 입력값을 그대로 쓰므로 실제보다 높게 나올 수 있으니, 각 연금 계산기의 '종전 구간 평균보수월액' 칸으로 다시 확인해 보세요.");
       }
       totalMonthlyPreTax += r2.monthly;
-      var occRow = { name: occTypeLabel, type: "평생 매월", amount: r2.monthly, afterTax: r2.monthly, taxNote: "" };
+      var occRow = { name: occTypeLabel, period: occService.hire ? (occType === "military" ? "복무 " : "재직 ") + monthsText(r2.totalMonths) : "", type: "평생 매월", amount: r2.monthly, afterTax: r2.monthly, taxNote: "" };
       rows.push(occRow);
-      pubItems.push({ monthly: r2.monthly, ratio: occupationalTaxableRatio(r2.totalMonths / 12, getNumberValue("occ-retireYear")), row: occRow });
+      pubItems.push({ monthly: r2.monthly, ratio: occupationalTaxableRatio(r2.totalMonths / 12, occService.retirePoint), row: occRow });
     }
   }
 
@@ -589,14 +680,17 @@ function runSimulation() {
   if (document.getElementById("chk-retire").checked) {
     var retireType = document.querySelector('input[name="retireType"]:checked').value;
     if (retireType === "db") {
-      var db = calcRetirementDB({
+      var dbService = inputMode === "date" ? readCompanyService("db-hire", "db-last") : { months: getNumberValue("db-years") * 12 + getNumberValue("db-months") };
+      var db = dbService.error ? dbService : calcRetirementDB({
         avgMonthlyWageManwon: getNumberValue("db-wage"),
-        years: getNumberValue("db-years"),
-        months: getNumberValue("db-months")
+        years: 0,
+        months: dbService.months,
+        days: dbService.days,
+        taxYears: dbService.taxYears
       });
       if (db.error) { errors.push("퇴직연금(DB): " + db.error); }
       else {
-        var dbTax = calcRetirementIncomeTax(db.lumpSum, db.years);
+        var dbTax = calcRetirementIncomeTax(db.lumpSum, db.taxYears);
         var dbDiscount = retirementPensionTaxDiscountRate(payoutYears);
         var dbAfterLump = clampNonNegative(db.lumpSum - dbTax.tax * (1 - dbDiscount));
         var dbMonthly = calcMonthlyPayout(db.lumpSum, payoutYears, 0);
@@ -604,7 +698,7 @@ function runSimulation() {
         totalMonthlyPreTax += dbMonthly;
         totalMonthlyAfterTax += dbMonthlyAfter;
         totalLumpSum += db.lumpSum;
-        rows.push({ name: "퇴직연금 DB형", type: payoutYears + "년간 월지급 환산", amount: dbMonthly, afterTax: dbMonthlyAfter, lump: db.lumpSum, taxNote: dbTax.formula + " → 연금수령 감면 " + (payoutYears > 10 ? "평균 " : "") + (Math.round(dbDiscount * 1000) / 10) + "%" });
+        rows.push({ name: "퇴직연금 DB형", period: dbService.hire ? "근속 " + monthsText(dbService.months) : "", type: payoutYears + "년간 월지급 환산", amount: dbMonthly, afterTax: dbMonthlyAfter, lump: db.lumpSum, taxNote: dbTax.formula + " → 연금수령 감면 " + (payoutYears > 10 ? "평균 " : "") + (Math.round(dbDiscount * 1000) / 10) + "%" });
       }
     } else {
       var dcRate = getNumberValue("dc-rate");
@@ -676,6 +770,10 @@ function runSimulation() {
     }
   }
 
+  if (natJoin.overlap > 0 && !natJoin.error) {
+    warnings.push("직역연금 재직기간과 겹치는 " + monthsText(natJoin.overlap) + "은 국민연금 가입기간에서 뺐습니다. 퇴직 후 만 60세까지 국민연금을 다시 내지 않는다면 그 기간도 '보험료를 안 낸 기간'에 적으세요.");
+  }
+
   if (rows.length === 0) {
     showError("resultCard", errors.length ? errors.join(" / ") : "최소 하나 이상의 연금 항목을 체크하고 정보를 입력해 주세요.");
     return;
@@ -703,7 +801,7 @@ function runSimulation() {
       html += '<tr><td>' + row.name + '</td><td>' + row.type + '</td><td class="amount-cell"><div class="amount-pre" style="white-space:normal; line-height:1.55; min-width:150px;">' + row.displayText.split(" · ").join("<br>") + '</div></td></tr>';
       return;
     }
-    html += '<tr><td>' + row.name + '</td><td>' + row.type + '</td><td class="amount-cell">' +
+    html += '<tr><td>' + row.name + (row.period ? '<div class="table-formula">' + row.period + '</div>' : '') + '</td><td>' + row.type + '</td><td class="amount-cell">' +
       '<div class="amount-pre"><span class="amount-tag">세전</span>' + formatWon(row.amount) + '</div>' +
       '<div class="amount-after" title="' + (row.taxNote || '').replace(/"/g, '&quot;') + '"><span class="amount-tag">세후 ⓘ</span>' + formatWon(row.afterTax) + '</div>' +
       '</td></tr>';

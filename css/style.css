@@ -1533,5 +1533,5 @@ label, .nl-key, .case-title, .calc-tabs button { text-wrap: balance; word-break:
 
 /* 글자 모양 버튼: 입력 방식 전환 등 */
 .text-btn { padding: 0; border: 0; background: none; color: var(--color-primary); font: inherit; font-size: 0.85rem; text-decoration: underline; text-underline-offset: 3px; text-align: left; cursor: pointer; }
-#dateFields > .text-btn, #periodFields > .text-btn { display: block; margin: -4px 0 20px; }
+.mode-date > .text-btn, .mode-period > .text-btn { display: block; margin: -4px 0 20px; }
 .hint .text-btn { font-size: inherit; }
