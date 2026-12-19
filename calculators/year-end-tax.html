@@ -297,12 +297,12 @@
         <div class="case-card">
           <div class="case-title">신용카드로만 2,000만원 사용</div>
           <div class="case-row"><span>카드 소득공제액</span><span>1,200,000원</span></div>
-          <div class="case-row highlight"><span>결정세액(지방소득세 포함)</span><span>2,445,134원</span></div>
+          <div class="case-row highlight"><span>결정세액(지방소득세 포함)</span><span>2,588,134원</span></div>
         </div>
         <div class="case-card">
           <div class="case-title">신용카드 1,000 + 체크카드 600 + 전통시장 400만원</div>
           <div class="case-row"><span>카드 소득공제액</span><span>2,800,000원</span></div>
-          <div class="case-row highlight"><span>결정세액(지방소득세 포함)</span><span>2,181,134원</span></div>
+          <div class="case-row highlight"><span>결정세액(지방소득세 포함)</span><span>2,324,134원</span></div>
         </div>
       </div>
       <div class="mistake-callout">
@@ -319,6 +319,7 @@
         <tr><th class="nw">항목</th><th>2026년 기준 반영 내용</th></tr>
         <tr><td class="nw">인적공제</td><td>본인 150만원 + 부양가족 1인당 150만원, 경로우대(만 70세 이상) 1인당 100만원, 장애인 1인당 200만원, 한부모 100만원(부녀자 50만원과 중복 불가)</td></tr>
         <tr><td class="nw">4대보험료</td><td>건강보험·장기요양보험·국민연금·고용보험 전액 소득공제 (일반 근로자 요율 기준)</td></tr>
+        <tr><td class="nw">표준세액공제</td><td>건강·고용보험료, 주택자금, 보험료·의료비·교육비·기부금·월세 공제를 하나도 받지 않을 때만 13만원. 두 방법을 모두 계산해 세금이 적은 쪽으로 보여드립니다.</td></tr>
         <tr><td class="nw">신용카드 등 사용액</td><td>총급여 25% 초과분에 신용카드 15%, 체크카드·현금영수증·도서공연 30%, 전통시장·대중교통 40%. 낮은 공제율부터 기준선을 소진하는 국세청 계산 순서 반영. 기본한도 총급여 7천만원 이하 300만원·초과 250만원(2026년부터 자녀 1명당 50만원·초과자 25만원 가산, 최대 2명), 추가한도 전통시장·대중교통 합계 200만원(7천만원 이하는 도서·공연·체육시설 포함 300만원)</td></tr>
         <tr><td class="nw">보험료 세액공제</td><td>일반보장성 100만원 한도 12%, 장애인전용 100만원 한도 15%</td></tr>
         <tr><td class="nw">의료비 세액공제</td><td>총급여 3% 초과분 15% (본인·65세이상·장애인·6세이하는 한도 없음, 그 외 700만원 한도)</td></tr>
@@ -392,7 +393,7 @@
 </footer>
 
 <script src="../js/supabase-client.js?v=20261005"></script>
-<script src="../js/calculators.js?v=20261221"></script>
+<script src="../js/calculators.js?v=20261222"></script>
 <script src="../js/main.js?v=20261223"></script>
 <script>
 function runYearEndTaxCalc() {
@@ -474,7 +475,7 @@ function runYearEndTaxCalc() {
   html += dRow("교육비 세액공제", f.educationCredit, "-" + formatWon(result.educationCredit));
   html += dRow("월세 세액공제", f.rentCredit, "-" + formatWon(result.rentCredit));
   html += dRow("기부금 세액공제", f.donationCredit, "-" + formatWon(result.donationCredit));
-  if (result.standardCredit > 0) { html += dRow("표준세액공제", "특별공제·월세 공제를 받지 않거나 합계가 13만원 미만일 때 적용", "-" + formatWon(result.standardCredit)); }
+  if (result.standardCredit > 0) { html += dRow("표준세액공제", "건강·고용보험료, 주택자금, 보험료·의료비·교육비·기부금·월세 공제를 모두 받지 않는 대신 적용", "-" + formatWon(result.standardCredit)); }
   html += dRow("세액공제 합계", null, "-" + formatWon(result.totalTaxCredit));
   html += dRow("결정세액(소득세)", "산출세액 − 세액공제 합계", formatWon(result.finalTax));
   html += dRow("지방소득세", f.finalLocalTax, formatWon(result.finalLocalTax));

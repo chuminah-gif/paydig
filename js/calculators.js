@@ -1624,6 +1624,9 @@ var MINIMUM_WAGE_DAILY_2026 = MINIMUM_WAGE_2026 * 8; // 82,560원
 // 최저 보상기준 금액: 전체 근로자 임금 평균액의 1/2이 최저임금액보다 적으면 최저임금액 (산재보험법 제36조제7항) → 2026년 최저임금액 82,560원
 var MINIMUM_COMPENSATION_BASE_DAILY_2026 = MINIMUM_WAGE_DAILY_2026;
 
+// 최고 보상기준 금액: 평균임금이 이보다 높아도 이 금액까지만 인정 (산재보험법 제36조제7항, 고용노동부고시 제2025-84호, 2026년)
+var MAXIMUM_COMPENSATION_BASE_DAILY_2026 = 268299;
+
 function calcIndustrialAccidentPremium(input) {
   var totalWageWon = input.totalWageManwon * 10000;
   var industry = INDUSTRIAL_ACCIDENT_RATES[input.industry];
@@ -1642,7 +1645,8 @@ function calcWorkInjuryLeaveBenefit(input) {
   if (last3MonthsWage <= 0 || !(leaveDays > 0)) {
     return { error: "최근 3개월 임금총액과 요양(휴업) 일수를 올바르게 입력해 주세요." };
   }
-  var avgDailyWage = last3MonthsWage / 91;
+  var rawDailyWage = last3MonthsWage / 91;
+  var avgDailyWage = Math.min(rawDailyWage, MAXIMUM_COMPENSATION_BASE_DAILY_2026);
   // 산재보험법 제52조: 1일 평균임금의 70%. 제54조(저소득 근로자): 70%가 최저 보상기준 금액의 80% 이하이면 평균임금의 90%
   // (90%가 최저 보상기준 금액의 80%보다 많으면 그 80%), 90%로 산정한 금액이 최저임금액보다 적으면 최저임금액.
   var lowThreshold = MINIMUM_COMPENSATION_BASE_DAILY_2026 * 0.8;
@@ -1663,7 +1667,7 @@ function calcWorkInjuryLeaveBenefit(input) {
   var paid = leaveDays > 3; // 제52조 단서: 취업하지 못한 기간이 3일 이내이면 지급하지 않음
   return {
     avgDailyWage: avgDailyWage,
-    avgDailyWageFormula: formatWon(last3MonthsWage) + " ÷ 91일",
+    avgDailyWageFormula: formatWon(last3MonthsWage) + " ÷ 91일" + (rawDailyWage > avgDailyWage ? " = " + formatWon(rawDailyWage) + " → 최고 보상기준 금액(2026년) 적용" : ""),
     dailyBenefit: dailyBenefit,
     dailyBenefitFormula: dailyBenefitFormula,
     leaveDays: leaveDays,
@@ -1808,7 +1812,16 @@ function housingFundDeduction(input) {
   return savings + mortgageInterest;
 }
 
+/* 표준세액공제(13만원)는 특별소득공제(건강·장기요양·고용보험료, 주택자금), 특별세액공제, 월세액 세액공제를
+   하나도 신청하지 않을 때만 받는다(소득세법 제52조제1항·제10항, 제59조의4제9항). 두 방법을 모두 계산해 세금이 적은 쪽을 쓴다. */
 function calcYearEndTax(input) {
+  var itemized = calcYearEndTaxBy(input, false);
+  if (itemized.error) return itemized;
+  var standard = calcYearEndTaxBy(input, true);
+  return standard.finalTax < itemized.finalTax ? standard : itemized;
+}
+
+function calcYearEndTaxBy(input, useStandard) {
   var totalGross = input.totalGrossManwon * 10000;
   var dependents = input.dependents || 0;
   var childCount = input.childCount || 0;
@@ -1845,8 +1858,11 @@ function calcYearEndTax(input) {
   f.personalDeduction = "(본인 포함 " + (1 + dependents) + "명) × 150만원" + (extraNotes.length ? " + " + extraNotes.join(" + ") : "");
 
   var monthlyInsurance = calcInsuranceBreakdown(totalGross / 12, pensionType);
-  var insuranceAnnual = monthlyInsurance.total * 12;
-  f.insuranceAnnual = "월 4대보험료(" + monthlyInsurance.pensionLabel + ") " + formatWon(monthlyInsurance.total) + " × 12개월";
+  // 표준세액공제를 고르면 건강·장기요양·고용보험료 공제를 받을 수 없고 연금보험료 공제만 남는다
+  var insuranceAnnual = (useStandard ? monthlyInsurance.nationalPension : monthlyInsurance.total) * 12;
+  f.insuranceAnnual = useStandard
+    ? "연금보험료 " + formatWon(monthlyInsurance.nationalPension) + " × 12개월 (건강·고용보험료 공제 대신 표준세액공제 선택)"
+    : "월 4대보험료(" + monthlyInsurance.pensionLabel + ") " + formatWon(monthlyInsurance.total) + " × 12개월";
 
   var cardInput = {
     creditCardWon: (input.creditCardManwon || 0) * 10000,
@@ -1868,6 +1884,12 @@ function calcYearEndTax(input) {
       ? "청약저축 등은 총급여 7천만원 초과로 미적용"
       : "청약저축 등 " + formatWon(Math.min(housingSavings, 3000000)) + " × 40%")
     + " + 주택저당이자상환액 " + formatWon(Math.min(mortgageInterest, 20000000));
+
+  // 청약저축 공제는 조세특례제한법 공제라 남고, 주택저당차입금 이자상환액은 특별소득공제라 빠진다
+  if (useStandard && mortgageInterest > 0) {
+    housingDeduction -= Math.min(mortgageInterest, 20000000);
+    f.housingDeduction = "주택저당이자 공제 대신 표준세액공제 선택";
+  }
 
   var totalIncomeDeduction = personalDeduction + insuranceAnnual + cardResult.deduction + housingDeduction;
   var taxBase = clampNonNegative(laborIncome - totalIncomeDeduction);
@@ -1928,14 +1950,10 @@ function calcYearEndTax(input) {
     : donationTotal <= 10000000 ? formatWon(donationTotal) + " × 15%"
     : "1천만원 × 15% + (" + formatWon(donationTotal - 10000000) + ") × 30%";
 
-  // 표준세액공제(13만원): 특별소득공제(주택자금)·특별세액공제(보험료·의료비·교육비·기부금)·월세 세액공제를 합쳐도
-  // 13만원에 못 미치면, 그 공제들을 신청하지 않고 표준세액공제 13만원을 받는 편이 유리합니다.
-  // 국세청 안내: 특별소득공제·특별세액공제·월세액 세액공제를 신청하지 않을 때만 표준세액공제 13만원이 적용됩니다.
-  var specialCreditSum = medicalCredit + insuranceCredit + educationCredit + rentCredit + donationCreditAmount;
   var standardCredit = 0;
-  if (housingDeduction <= 0 && specialCreditSum < 130000) {
+  if (useStandard) {
     standardCredit = 130000;
-    if (specialCreditSum > 0) {
+    if (medicalCredit + insuranceCredit + educationCredit + rentCredit + donationCreditAmount > 0) {
       f.medicalCredit = f.insuranceCredit = f.educationCredit = f.rentCredit = f.donationCredit = "표준세액공제(13만원)가 더 유리해 적용 안 함";
     }
     medicalCredit = 0; insuranceCredit = 0; educationCredit = 0; rentCredit = 0; donationCreditAmount = 0;
