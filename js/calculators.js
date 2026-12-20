@@ -358,7 +358,7 @@ function readOccupationalService(type, ids) {
 function serviceRowHtml(service, totalMonths, label, addedName) {
   var added = service.months - service.ownMonths;
   return '<tr><th>' + label + '</th><td>' + monthsText(totalMonths) +
-    (service.hire ? '<div class="table-formula">' + formatDateKo(service.hire) + ' ~ ' + formatDateKo(service.cappedAt || service.retire) + (added > 0 ? ' + ' + (addedName || '군 복무') + ' ' + added + '개월' : '') + '</div>' : '') +
+    (service.hire ? '<div class="table-formula">' + formatDateKo(service.hire) + '&nbsp;~ ' + formatDateKo(service.cappedAt || service.retire) + (added > 0 ? ' + ' + (addedName || '군 복무') + ' ' + added + '개월' : '') + '</div>' : '') +
     (service.cappedAt ? '<div class="table-formula">정년을 넘겨 일한 기간은 법에 따라 연금 재직기간에서 뺐습니다</div>' : '') + '</td></tr>';
 }
 
@@ -412,7 +412,7 @@ function readCompanyService(hireId, lastId) {
 
 function companyServiceRowHtml(service, label, prevMonths) {
   return '<tr><th>' + label + '</th><td>' + monthsText(service.months + (prevMonths || 0)) +
-    (service.hire ? '<div class="table-formula">' + formatDateKo(service.hire) + ' ~ ' + formatDateKo(service.last) + (prevMonths > 0 ? ' + 이전 직장 ' + monthsText(prevMonths) : '') + '</div>' : '') + '</td></tr>';
+    (service.hire ? '<div class="table-formula">' + formatDateKo(service.hire) + '&nbsp;~ ' + formatDateKo(service.last) + (prevMonths > 0 ? ' + 이전 직장 ' + monthsText(prevMonths) : '') + '</div>' : '') + '</td></tr>';
 }
 
 /* -------------------------------------------------------------------------
@@ -424,6 +424,7 @@ function companyServiceRowHtml(service, label, prevMonths) {
      3기간 (2016.1.1 이후) : 연도별 지급률 — 2016년 1.878%에서 2020년 1.79%까지 매년 0.022%p,
         2021~2025년 1.78%→1.74%(매년 0.01%p), 2026~2035년 1.736%→1.7%(매년 0.004%p), 2035년 이후 1.7%
         재직 30년까지는 지급률 중 1%p에 소득재분배(본인 소득과 전체 공무원 평균소득 A의 중간 수준으로 조정)를 적용
+        소득재분배로 계산한 2016년 이후 몫이 종전 규정(1년당 1.9%, 62.7% 한도)보다 많으면 종전 금액으로 한다(부칙 제13조제4항)
         소득재분배 적용비율 = ((1+r)/2) ÷ r,  r = 본인 평균기준소득월액 ÷ A 를 0.1 단위로 내림(0.2 미만은 0.2, 1.6 초과는 1.6로 고정)
         A(전체 공무원 기준소득월액 평균액) 2026.5.1~2027.4.30 : 5,950,000원 (인사혁신처장 고시)
      재직기간 상한 : 36년. 다만 2016.1.1 당시 재직기간이 21년 이상이면 33년, 17년 이상이면 34년, 15년 이상이면 35년 (부칙 경과규정)
@@ -478,7 +479,7 @@ function calcCivilSchoolPensionPercent(totalYears, retireYear, avgIncomeMonthly)
   var startSeg3 = Math.max(2016, start);
   var p3 = 0;        // 본인 소득 기준 부분(지급률 - 1%p, 30년 초과분은 전체 지급률)
   var p3Redist = 0;  // 소득재분배 적용 부분(1%p)
-  var cum = 0;
+  var cum = yearsAt2016; // 30년은 2016년 이전까지 합친 전체 재직기간으로 센다
   // 지급률은 달력 연도마다 다르므로 해가 바뀌는 지점에서 나눠 더한다
   for (var pos = startSeg3, left = s3; left > 1e-9;) {
     var calYear = Math.floor(pos + 1e-9);
@@ -490,7 +491,11 @@ function calcCivilSchoolPensionPercent(totalYears, retireYear, avgIncomeMonthly)
     cum += frac;
     left -= frac; pos = calYear + 1;
   }
-  var totalPercent = p1 + p2 + p3 + p3Redist * factor;
+  // 2016년 이후 재직분이 종전 규정(1년당 1.9%, 62.7% 한도) 금액보다 많으면 종전 규정에 따른다(공무원연금법 부칙 제13조제4항)
+  var post2016 = p3 + p3Redist * factor;
+  var oldRuleCap = Math.min(s3 * 1.9, 62.7);
+  var oldRuleApplied = post2016 > oldRuleCap + 1e-9;
+  var totalPercent = p1 + p2 + Math.min(post2016, oldRuleCap);
 
   return {
     percent: totalPercent,
@@ -500,7 +505,8 @@ function calcCivilSchoolPensionPercent(totalYears, retireYear, avgIncomeMonthly)
     yearsAt2016: yearsAt2016,
     excessYears: totalYears - counted,
     seg1Years: s1, seg2Years: s2, seg3Years: s3,
-    redistFactor: factor
+    redistFactor: factor,
+    oldRuleApplied: oldRuleApplied
   };
 }
 
@@ -609,6 +615,7 @@ function occupationalDetailRowsHtml(result) {
   }
   html += '<tr><th>적용 지급률 합계</th><td>' + result.ratePercent.toFixed(1) + '%' +
     (d.seg3Years > 0 ? '<div class="table-formula">2016년 이후 재직분은 소득재분배 적용비율 ' + (d.redistFactor * 100).toFixed(1) + '%(전체 공무원 평균 ' + Math.round(OCCUPATIONAL_REDIST_A_2026 / 10000) * 1 + '만원 기준 A값 반영) 적용</div>' : '') +
+    (d.oldRuleApplied ? '<div class="table-formula">2016년 이후 재직분은 종전 규정(1년당 1.9%, 최대 62.7%) 금액을 넘을 수 없어 그 금액까지만 반영했습니다</div>' : '') +
     '</td></tr>';
   return html;
 }

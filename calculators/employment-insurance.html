@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="고용보험 실업급여 계산기 | 구직급여 예상액 - 페이딕" />
 <meta name="twitter:description" content="생년월일과 입사일·퇴사일, 이직 전 평균 월급여를 입력하면 예상 구직급여(실업급여) 일액과 총 수급액을 계산해주는 무료 실업급여 계산기입니다." />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-<link rel="stylesheet" href="../css/style.css?v=20261225" />
+<link rel="stylesheet" href="../css/style.css?v=20261226" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -273,7 +273,7 @@
 </footer>
 
 <script src="../js/supabase-client.js?v=20261005"></script>
-<script src="../js/calculators.js?v=20261222"></script>
+<script src="../js/calculators.js?v=20261223"></script>
 <script src="../js/main.js?v=20261223"></script>
 <script>
 function runUnemploymentCalc() {
@@ -313,7 +313,7 @@ function runUnemploymentCalc() {
   html += '<table class="result-table">';
   if (service) html += companyServiceRowHtml(service, '고용보험 가입기간', prev);
   html += '<tr><th>구직급여일액</th><td>' + formatWon(result.dailyBenefit) + '<div class="table-formula">평균임금 일액(월급여 × 12 ÷ 365) × 60% = ' + formatWon(result.rawDaily) + ' → ' + (result.bound === "cap" ? "상한액 " + UNEMPLOYMENT_DAILY_CAP_2026.toLocaleString("ko-KR") + "원 적용" : result.bound === "floor" ? "하한액 " + UNEMPLOYMENT_DAILY_FLOOR_2026.toLocaleString("ko-KR") + "원 적용(최저임금의 80%)" : "상·하한 범위 안") + '</div></td></tr>';
-  html += '<tr><th>소정급여일수</th><td>' + result.days + '일<div class="table-formula">가입기간 ' + (service ? monthsText(service.months + prev) : insuredYears + '년') + ' · 연령 ' + age + '세 기준 법정 표</div></td></tr>';
+  html += '<tr><th>소정급여일수</th><td>' + result.days + '일<div class="table-formula">가입기간 ' + (service ? monthsText(service.months + prev) : insuredYears + '년') + '&nbsp;· 연령 ' + age + '세 기준 법정 표</div></td></tr>';
   html += '<tr><th>예상 총 수급액</th><td><strong>' + formatWon(result.total) + '</strong><div class="table-formula">' + formatWon(result.dailyBenefit) + ' × ' + result.days + '일</div></td></tr>';
   html += '</table>';
 

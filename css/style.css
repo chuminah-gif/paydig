@@ -1011,7 +1011,7 @@ h1, h2, h3, h4 {
 
 .case-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 14px;
   margin: 18px 0;
 }
@@ -1535,3 +1535,19 @@ label, .nl-key, .case-title, .calc-tabs button { text-wrap: balance; word-break:
 .text-btn { padding: 0; border: 0; background: none; color: var(--color-primary); font: inherit; font-size: 0.85rem; text-decoration: underline; text-underline-offset: 3px; text-align: left; cursor: pointer; }
 .mode-date > .text-btn, .mode-period > .text-btn { display: block; margin: -4px 0 20px; }
 .hint .text-btn { font-size: inherit; }
+
+/* 계산 결과표: 설명이 좁은 오른쪽 칸에 눌려 길게 늘어지지 않도록
+   항목 이름과 금액은 한 줄에, 설명은 그 아래 전체 폭으로 둔다 */
+.result-table:has(.table-formula),
+.result-table:has(.table-formula) > tbody { display: block; }
+.result-table:has(.table-formula) > tbody > tr { display: flow-root; padding: 11px 6px; border-bottom: 1px solid var(--color-border); }
+.result-table:has(.table-formula) > tbody > tr > th { float: left; width: auto; max-width: 50%; padding: 0 10px 0 0; border: 0; }
+.result-table:has(.table-formula) > tbody > tr > td { display: block; padding: 0; border: 0; overflow-wrap: normal; } /* 금액이 "106,051,98 / 6원"으로 쪼개지지 않게 */
+.result-table .table-formula { clear: both; text-align: left; font-size: 0.76rem; line-height: 1.55; padding-top: 4px; margin-top: 0; overflow-wrap: break-word; }
+@media (max-width: 600px) {
+  .deduct-detail .d-row:has(.d-formula) { flex-wrap: wrap; gap: 2px 10px; }
+  .deduct-detail .d-row:has(.d-formula) > span:last-child { display: contents; }
+  .deduct-detail .d-row:has(.d-formula) > span:first-child { flex: 1 1 0; }
+  .deduct-detail .d-row .d-amount { order: 1; }
+  .deduct-detail .d-row .d-formula { order: 2; flex: 0 0 100%; text-align: left; margin: 0; }
+}

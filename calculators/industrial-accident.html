@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="산재보험료·휴업급여 계산기 | 업종별 보험료, 산재 휴업급여 - 페이딕" />
 <meta name="twitter:description" content="업종별 산재보험료율로 사업주 부담 보험료를 계산하고, 재해 근로자의 요양기간 중 휴업급여(평균임금의 70%)를 계산할 수 있는 무료 산재보험 계산기입니다." />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-<link rel="stylesheet" href="../css/style.css?v=20261225" />
+<link rel="stylesheet" href="../css/style.css?v=20261226" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -244,7 +244,7 @@
 </footer>
 
 <script src="../js/supabase-client.js?v=20261005"></script>
-<script src="../js/calculators.js?v=20261222"></script>
+<script src="../js/calculators.js?v=20261223"></script>
 <script src="../js/main.js?v=20261223"></script>
 <script>
 (function fillIndustryOptions() {
@@ -288,7 +288,7 @@ function runPremiumCalc() {
   html += '<div class="result-headline">';
   html += '<div class="label">연간 산재보험료 (사업주 부담)</div>';
   html += '<div class="amount">' + formatWon(result.premium) + '</div>';
-  html += '<div class="amount-yearly">' + result.industryLabel + ' · 요율 ' + (result.rate * 100).toFixed(2) + '%</div>';
+  html += '<div class="amount-yearly">' + result.industryLabel + '&nbsp;· 요율 ' + (result.rate * 100).toFixed(2) + '%</div>';
   html += '</div>';
   html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>' + (result.custom ? '직접 입력하신 요율을 적용한 추정치입니다.' : '선택하신 사업종류의 2026년도 고시 요율을 적용한 참고용 추정치입니다.') + ' 사업장별 개별실적요율과 사업종류 코드는 <a href="https://www.kcomwel.or.kr" target="_blank" rel="noopener">근로복지공단</a>에서 확인하세요.</span></div>';
   html += '<p class="next-calc"><span>이어서 계산하기</span> <a href="./four-insurance">4대보험</a></p>';
