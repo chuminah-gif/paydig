@@ -1551,3 +1551,8 @@ label, .nl-key, .case-title, .calc-tabs button { text-wrap: balance; word-break:
   .deduct-detail .d-row .d-amount { order: 1; }
   .deduct-detail .d-row .d-formula { order: 2; flex: 0 0 100%; text-align: left; margin: 0; }
 }
+
+/* 계산 결과 항목 옆 "자세히": 설명 글의 해당 위치로 */
+.row-more { margin-left: 4px; color: var(--color-text-muted); font-size: 0.78rem; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.row-more:hover { color: var(--color-primary); }
+.prose h2[id] { scroll-margin-top: 84px; }
