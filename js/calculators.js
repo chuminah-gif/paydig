@@ -2009,3 +2009,73 @@ function calcYearEndTaxBy(input, useStandard) {
     f: f
   };
 }
+
+/* -------------------------------------------------------------------------
+   급여 일할 계산기 (중간 입사·퇴사·결근)
+   법에 정해진 공식이 없어(근기 68207-690) 실무에서 쓰는 방식을 나란히 계산한다.
+   입사·퇴사: 달력 일수 / 30일 고정 / 월~금 근무일. 결근: 달력 일수 / 30일 고정 / 통상시급(209시간).
+   startDay는 급여 계산 기간이 시작하는 날(1이면 1일~말일).
+   ------------------------------------------------------------------------- */
+function payPeriodOf(date, startDay) {
+  var m = date.getDate() >= startDay ? date.getMonth() : date.getMonth() - 1;
+  return { start: new Date(date.getFullYear(), m, startDay), end: new Date(date.getFullYear(), m + 1, startDay - 1) };
+}
+
+function countDays(from, to) {
+  return Math.round((Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) - Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) / 86400000) + 1;
+}
+
+function countWeekdays(from, to) {
+  var n = 0;
+  for (var d = new Date(from.getTime()); d <= to; d.setDate(d.getDate() + 1)) {
+    if (d.getDay() !== 0 && d.getDay() !== 6) n += 1;
+  }
+  return n;
+}
+
+function calcProratedPay(input) {
+  var wage = Math.round(input.monthlyWageManwon * 10000), startDay = input.startDay;
+  if (!(wage > 0)) return { error: "월급을 올바르게 입력해 주세요." };
+  if (!(startDay >= 1 && startDay <= 28) || startDay % 1) return { error: "급여 계산 시작일은 1부터 28 사이로 입력해 주세요." };
+  var type = input.type, base = type === "leave" ? input.last : type === "absence" ? input.absentDate : input.join;
+  if (!base || (type === "both" && !input.last)) return { error: "날짜를 입력해 주세요." };
+
+  var period = payPeriodOf(base, startDay);
+  var total = countDays(period.start, period.end);
+  var out = { type: type, wage: wage, period: period, totalDays: total };
+  var won = function (n) { return n.toLocaleString("ko-KR") + "원"; };
+
+  if (type === "absence") {
+    var absent = input.absentDays, off = input.lostHolidays || 0;
+    if (!(absent > 0)) return { error: "결근한 날수를 입력해 주세요." };
+    if (off < 0) return { error: "빠지는 주휴일 수는 0 이상으로 입력해 주세요." };
+    var cut = absent + off;
+    if (cut > total) return { error: "결근한 날과 주휴일을 더한 날수가 급여 계산 기간보다 깁니다." };
+    out.absent = absent; out.lostHolidays = off;
+    out.methods = [
+      { label: "달력 일수로 나누기", cut: wage * cut / total, formula: won(wage) + " ÷ " + total + "일 × " + cut + "일" },
+      { label: "30일로 나누기", cut: wage * cut / 30, formula: won(wage) + " ÷ 30일 × " + cut + "일" },
+      { label: "통상시급으로 빼기", cut: wage / 209 * 8 * cut, formula: won(wage) + " ÷ 209시간 × 8시간 × " + cut + "일" }
+    ];
+    out.methods.forEach(function (m) { m.cut = Math.min(wage, Math.round(m.cut)); m.pay = wage - m.cut; });
+  } else {
+    var from = type === "leave" ? period.start : input.join;
+    var to = type === "join" ? period.end : input.last;
+    if (to < from) return { error: "마지막 근무일이 입사일보다 빠릅니다." };
+    if (to > period.end) return { error: "입사일과 마지막 근무일이 같은 급여 계산 기간 안에 있어야 합니다. 달이 다르면 입사한 달과 퇴사한 달을 따로 계산해 주세요." };
+    var days = countDays(from, to), week = countWeekdays(from, to), weekTotal = countWeekdays(period.start, period.end);
+    out.from = from; out.to = to; out.days = days;
+    out.methods = [
+      { label: "달력 일수로 나누기", pay: wage * days / total, formula: won(wage) + " ÷ " + total + "일 × " + days + "일" },
+      { label: "30일로 나누기", pay: wage * days / 30, formula: won(wage) + " ÷ 30일 × " + days + "일" + (days > 30 ? " (월급을 넘지 않음)" : "") },
+      { label: "근무일로 나누기", pay: wage * week / weekTotal, formula: won(wage) + " ÷ " + weekTotal + "일 × " + week + "일 (월~금)" }
+    ];
+    out.methods.forEach(function (m) { m.pay = Math.min(wage, Math.round(m.pay)); });
+  }
+  var pays = out.methods.map(function (m) { return m.pay; });
+  out.gap = Math.max.apply(null, pays) - Math.min.apply(null, pays);
+  var minimum = base.getFullYear() >= 2027 ? 10700 : 10320;
+  out.minimumMonthly = minimum * 209;
+  out.belowMinimum = base.getFullYear() >= 2026 && wage < out.minimumMonthly;
+  return out;
+}
