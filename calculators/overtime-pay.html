@@ -103,7 +103,7 @@
     <p class="breadcrumb"><a href="../">홈</a> / 연장·야간·휴일수당 계산기</p>
     <h1>연장·야간·휴일수당 계산기</h1>
     <p>한 달 동안 더 일한 시간을 넣으면 월급이나 기본 시급 외에 더 받아야 할 수당을 계산합니다.</p>
-    <p class="page-updated">2026년 적용 기준 · 최종 확인 2026년 12월</p>
+    <p class="page-updated">2027년 적용 기준 · 최종 확인 2026년 12월</p>
   </div>
 </section>
 
@@ -136,7 +136,7 @@
 
       <div class="field" id="hourlyField" style="display:none;">
         <label for="hourlyWage">시급 (원)</label>
-        <input type="number" id="hourlyWage" placeholder="예: 10320" min="0" value="10320" />
+        <input type="number" id="hourlyWage" placeholder="예: 10700" min="0" value="10700" />
       </div>
 
       <div class="field">
@@ -280,7 +280,7 @@
 </footer>
 
 <script src="../js/supabase-client.js?v=20261005"></script>
-<script src="../js/calculators.js?v=20261223"></script>
+<script src="../js/calculators.js?v=20270101"></script>
 <script src="../js/main.js?v=20261223"></script>
 <script>
 function togglePayType() {
@@ -328,7 +328,7 @@ function runOvertimeCalc() {
   html += '</table>';
 
   if (result.belowMinimum) {
-    html += '<div class="info-callout">통상시급이 2026년 최저시급 10,320원보다 낮게 나왔습니다. 월 기준시간을 맞게 넣었는지, 빠뜨린 수당이 없는지 확인해 보세요.</div>';
+    html += '<div class="info-callout">통상시급이 2027년 최저시급 10,700원보다 낮게 나왔습니다. 월 기준시간을 맞게 넣었는지, 빠뜨린 수당이 없는지 확인해 보세요.</div>';
   }
 
   html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>' + (result.small ? '5명 미만 사업장은 가산 의무가 없어 일한 시간의 임금만 계산했습니다. 근로계약서에 가산수당 약속이 있으면 그 기준을 따릅니다.' : '법에서 정한 최소 기준으로 계산한 세전 금액입니다. 취업규칙이나 단체협약에 더 높은 기준이 있으면 그 기준을 따릅니다.') + '</span></div>';

@@ -103,7 +103,7 @@
     <p class="breadcrumb"><a href="../">홈</a> / 건강보험료 계산기</p>
     <h1>건강보험료 계산기</h1>
     <p>보수월액(세전 월급여)을 입력하면 직장가입자 기준 건강보험료와 장기요양보험료를 계산합니다.</p>
-    <p class="page-updated">2026년 적용 기준 · 최종 확인 2026년 12월</p>
+    <p class="page-updated">2027년 적용 기준 · 최종 확인 2026년 12월</p>
   </div>
 </section>
 
@@ -141,17 +141,17 @@
         <div class="case-card">
           <div class="case-title">보수월액 300만원</div>
           <div class="case-row"><span>건강보험료</span><span>107,850원</span></div>
-          <div class="case-row highlight"><span>장기요양보험료</span><span>14,171원</span></div>
+          <div class="case-row highlight"><span>장기요양보험료</span><span>14,991원</span></div>
         </div>
         <div class="case-card">
           <div class="case-title">보수월액 600만원</div>
           <div class="case-row"><span>건강보험료</span><span>215,700원</span></div>
-          <div class="case-row highlight"><span>장기요양보험료</span><span>28,343원</span></div>
+          <div class="case-row highlight"><span>장기요양보험료</span><span>29,982원</span></div>
         </div>
         <div class="case-card">
           <div class="case-title">보수월액 1,500만원</div>
           <div class="case-row"><span>건강보험료</span><span>539,250원</span></div>
-          <div class="case-row highlight"><span>장기요양보험료</span><span>70,857원</span></div>
+          <div class="case-row highlight"><span>장기요양보험료</span><span>74,956원</span></div>
         </div>
       </div>
 
@@ -161,14 +161,14 @@
       <p>이 계산기의 결과는 <strong>이번 달 보수월액을 기준으로 한 정기 공제액</strong>이며, 4월에 발생할 수 있는 정산 추가·환급분은 포함하지 않습니다. 4월 급여가 평소보다 크게 다르다면 정산 때문일 가능성이 높으니, 회사 급여담당자에게 정산 내역서를 요청해 확인해 보시길 권합니다.</p>
 
       <h2>건강보험료 계산 방식 안내</h2>
-      <p>직장가입자 건강보험료는 <strong>보수월액 × 건강보험료율</strong>로 계산되며, 이 중 절반을 근로자가, 나머지 절반을 사업주가 부담합니다. 장기요양보험료는 보수월액이 아니라 <strong>방금 계산한 건강보험료(본인부담분)에 별도 요율(13.14%)을 곱해</strong> 계산합니다.</p>
+      <p>직장가입자 건강보험료는 <strong>보수월액 × 건강보험료율</strong>로 계산되며, 이 중 절반을 근로자가, 나머지 절반을 사업주가 부담합니다. 장기요양보험료는 보수월액이 아니라 <strong>방금 계산한 건강보험료(본인부담분)에 별도 요율(13.90%)을 곱해</strong> 계산합니다.</p>
       <table>
-        <tr><th class="nw">구분</th><th>2026년 근로자 부담 요율</th></tr>
+        <tr><th class="nw">구분</th><th>2027년 근로자 부담 요율</th></tr>
         <tr><td class="nw">건강보험료</td><td>3.595% (보수월액 기준)</td></tr>
-        <tr><td class="nw">장기요양보험료</td><td>건강보험료의 13.14%</td></tr>
+        <tr><td class="nw">장기요양보험료</td><td>건강보험료의 13.90%</td></tr>
       </table>
       <div class="info-callout">
-        건강보험은 보수월액이 아니라 계산된 보험료 자체에 상한(2026년 개인부담 월 459만원)을 두고 있으며, 이 계산기는 이 상한을 반영합니다. 하한액은 반영하지 않았습니다. 정확한 금액은 <a href="https://www.nhis.or.kr" target="_blank" rel="noopener">국민건강보험공단</a>을 통해 확인하세요.
+        건강보험은 보수월액이 아니라 계산된 보험료 자체에 상한(2026년 고시 기준 개인부담 월 459만원)을 두고 있으며, 이 계산기는 이 상한을 반영합니다. 하한액은 반영하지 않았습니다. 정확한 금액은 <a href="https://www.nhis.or.kr" target="_blank" rel="noopener">국민건강보험공단</a>을 통해 확인하세요.
       </div>
 
       <h2>자주 묻는 질문</h2>
@@ -225,7 +225,7 @@
 </footer>
 
 <script src="../js/supabase-client.js?v=20261005"></script>
-<script src="../js/calculators.js?v=20261223"></script>
+<script src="../js/calculators.js?v=20270101"></script>
 <script src="../js/main.js?v=20261223"></script>
 <script>
 function runHealthCalc() {
@@ -260,7 +260,7 @@ function runHealthCalc() {
   html += dRow("합계", null, formatWon(total), true);
   html += '</div>';
 
-  html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>2026년 근로자 부담 요율을 적용한 참고용 추정치입니다. 건강보험 개인부담 보험료 상한(월 459만원)은 반영했으나, 하한액은 반영되어 있지 않습니다.</span></div>';
+  html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>2027년 근로자 부담 요율을 적용한 참고용 추정치입니다. 건강보험 개인부담 보험료 상한(월 459만원, 2026년 고시 금액)은 반영했으나, 하한액은 반영되어 있지 않습니다.</span></div>';
 
   html += '<p class="next-calc"><span>이어서 계산하기</span> <a href="./four-insurance">4대보험</a> <a href="./salary-net">실수령액</a></p>';
   document.getElementById("resultCard").innerHTML = html;

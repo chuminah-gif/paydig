@@ -82,7 +82,7 @@ function nationalContributionRate(year) {
   if (year < 1993) return 0.03;
   if (year < 1998) return 0.06;
   if (year < 2026) return 0.09;
-  return 0.095;
+  return Math.min(0.095 + (year - 2026) * 0.005, 0.13); // 2026년 9.5%부터 매년 0.5%p, 2033년 13%
 }
 
 // 낸 보험료 총액 개략치: 가입 시작 연도가 없으면 현행 9%를 전 기간에 적용
@@ -108,7 +108,7 @@ function calcNationalPension(input) {
       yearly: 0,
       totalMonths: totalMonths,
       eligible: false,
-      // 사업장가입자 기준 낸 보험료 총액(본인+사업주)의 개략치(이자 미반영). 가입 시작 연도를 입력하면 연도별 요율(1988~92년 3%, 93~97년 6%, 98~2025년 9%, 2026년 9.5%)을 적용
+      // 사업장가입자 기준 낸 보험료 총액(본인+사업주)의 개략치(이자 미반영). 가입 시작 연도를 입력하면 연도별 요율(1988~92년 3%, 93~97년 6%, 98~2025년 9%, 2026년 9.5%, 이후 매년 0.5%p씩 2033년 13%)을 적용
       refundEstimate: nationalContributionTotal(totalMonths, avgIncomeMonthly, input.startYear, input.segments),
       // 공적연금 연계 시 국민연금 몫(연계노령연금) 개략 추정
       linkedMonthly: calcNationalLinkedPension(totalMonths, avgIncomeMonthly, input.startYear, input.segments)
@@ -1067,39 +1067,51 @@ function showError(panelId, message) {
 
 /* -------------------------------------------------------------------------
    4대보험 · 실수령액 · 최저시급 · 실업급여 (페이딕 확장분)
-   요율은 2026년 기준(국민연금 9.5%/건강보험 7.19%/장기요양보험은
-   건강보험료의 13.14%/고용보험 1.8%, 각 총액 기준 — 근로자는 절반
+   요율은 2027년 기준(국민연금 10%/건강보험 7.19%/장기요양보험은
+   건강보험료의 13.90%/고용보험 1.8%, 각 총액 기준, 근로자는 절반
    부담)이며, 매년 고시되는 값이므로 실제 급여명세서와 차이가 있을 수
    있는 참고용 추정치입니다.
    ------------------------------------------------------------------------- */
 
-var RATE_NATIONAL_PENSION = 0.0475;      // 국민연금 (근로자 부담분, 2026)
-var RATE_HEALTH_INSURANCE = 0.03595;     // 건강보험 (근로자 부담분, 2026)
-var RATE_LONG_TERM_CARE_OF_PREMIUM = 0.1314; // 장기요양보험료율(2026) — 급여가 아닌 "건강보험료(본인부담분)"에 곱하는 비율
-var RATE_EMPLOYMENT_INSURANCE = 0.009;   // 고용보험 실업급여 (근로자 부담분, 2026)
-var MINIMUM_WAGE_2026 = 10320;           // 2026년 최저시급(원)
-var UNEMPLOYMENT_DAILY_CAP_2026 = 68100;   // 구직급여일액 상한액(고용노동부 고시, 2026년 1월 1일 이직자부터)
-var UNEMPLOYMENT_DAILY_FLOOR_2026 = MINIMUM_WAGE_2026 * 8 * 0.8; // 구직급여일액 하한액 = 최저임금 × 8시간 × 80% (2026년 66,048원)
+// 연도별 근로자 부담 요율. 연말정산은 귀속 연도(2026년), 월급 계산은 RATE_YEAR의 요율을 씁니다.
+// longTermCare는 급여가 아닌 "건강보험료(본인부담분)"에 곱하는 비율입니다.
+// 2027년 고용보험은 1.0%로 올리는 시행령 개정안이 입법예고만 된 상태라 현행 0.9%. 공포되면 이 값만 바꿉니다.
+var INSURANCE_RATES = {
+  2026: { nationalPension: 0.0475, health: 0.03595, longTermCare: 0.1314, employment: 0.009 },
+  2027: { nationalPension: 0.05, health: 0.03595, longTermCare: 0.139, employment: 0.009 }
+};
+var RATE_YEAR = 2027;
+var MINIMUM_WAGE = 10700; // 2027년 최저시급(원)
+
+// 구직급여일액 상한액과 하한액(최저임금 × 8시간 × 80%). 이직한 해의 값을 씁니다.
+// 2027년 상한액은 하한액의 103%로 올리는 시행령 개정이 추진 중이나 공포 전이라 현행 68,100원. 하한액이 더 높으면 하한액을 지급합니다(고용보험법 제46조 제2항).
+var UNEMPLOYMENT_DAILY_LIMITS = {
+  2026: { cap: 68100, floor: 66048 },
+  2027: { cap: 68100, floor: 68480 }
+};
 
 // 국민연금 기준소득월액 상한·하한 (2026.7~2027.6 적용, 국민연금공단 고시)
 var NATIONAL_PENSION_BASE_CEILING = 6590000;
 var NATIONAL_PENSION_BASE_FLOOR = 410000;
-// 건강보험 직장가입자 개인부담 보험료 월 상한액(2026) — 보수월액이 아니라 "계산된 보험료" 자체에 적용되는 상한
-var HEALTH_INSURANCE_PREMIUM_CEILING = 4591740; // 전체 상한 9,183,480원의 절반 (건강보험공단 고시, 2026)
+// 건강보험 직장가입자 개인부담 보험료 월 상한액 — 보수월액이 아니라 "계산된 보험료" 자체에 적용되는 상한
+var HEALTH_INSURANCE_PREMIUM_CEILING = 4591740; // 전체 상한 9,183,480원의 절반 (보건복지부고시 제2025-222호, 2026년. 2027년 고시가 나오면 바꿉니다)
 
 /* 공적연금 종류별 개인부담 기여율. 공무원·사학·군인연금 가입자는 국민연금 대신
    각자의 직역연금에 가입하며, 국민연금에 가입할 수 없는 직역연금 가입자·별정우체국
    직원은 고용보험 가입 대상에서도 제외됩니다(근로복지공단 안내 기준). */
 var PENSION_TYPES = {
-  national: { label: "국민연금 (일반 근로자)", rate: 0.0475, employmentInsurance: true },
+  national: { label: "국민연금 (일반 근로자)", rate: INSURANCE_RATES[RATE_YEAR].nationalPension, employmentInsurance: true },
   civilServant: { label: "공무원연금", rate: 0.09, employmentInsurance: false },
   privateSchool: { label: "사학연금", rate: 0.09, employmentInsurance: false },
   military: { label: "군인연금", rate: 0.07, employmentInsurance: false }
 };
 
-function calcInsuranceBreakdown(monthlyGrossWon, pensionType) {
+// year: 요율 연도(생략하면 RATE_YEAR). 연말정산은 귀속 연도를 넘깁니다.
+function calcInsuranceBreakdown(monthlyGrossWon, pensionType, year) {
   var m = clampNonNegative(monthlyGrossWon);
   var plan = PENSION_TYPES[pensionType] || PENSION_TYPES.national;
+  var rates = INSURANCE_RATES[year || RATE_YEAR];
+  var pensionRate = plan === PENSION_TYPES.national ? rates.nationalPension : plan.rate;
 
   var pensionBase = m;
   if (pensionType === "national" || !pensionType) {
@@ -1107,27 +1119,27 @@ function calcInsuranceBreakdown(monthlyGrossWon, pensionType) {
     pensionBase = Math.min(Math.max(m, NATIONAL_PENSION_BASE_FLOOR), NATIONAL_PENSION_BASE_CEILING);
   }
   // 항목별로 원 단위 반올림해, 화면에 보이는 항목 금액의 합과 공제 합계가 정확히 일치하도록 합니다.
-  var np = Math.round(pensionBase * plan.rate);
+  var np = Math.round(pensionBase * pensionRate);
 
-  var healthRaw = m * RATE_HEALTH_INSURANCE;
+  var healthRaw = m * rates.health;
   var hi = Math.round(Math.min(healthRaw, HEALTH_INSURANCE_PREMIUM_CEILING));
-  var ltc = Math.round(hi * RATE_LONG_TERM_CARE_OF_PREMIUM); // 급여가 아니라 건강보험료(본인부담분)에 곱함
-  var ei = plan.employmentInsurance ? Math.round(m * RATE_EMPLOYMENT_INSURANCE) : 0;
+  var ltc = Math.round(hi * rates.longTermCare); // 급여가 아니라 건강보험료(본인부담분)에 곱함
+  var ei = plan.employmentInsurance ? Math.round(m * rates.employment) : 0;
   return {
     pensionType: pensionType,
     pensionLabel: plan.label,
     employmentInsuranceApplicable: plan.employmentInsurance,
     pensionBase: pensionBase,
-    pensionRatePercent: plan.rate * 100,
+    pensionRatePercent: pensionRate * 100,
     pensionBaseCapped: pensionType === "national" && m !== pensionBase,
     nationalPension: np,
     healthBase: m,
-    healthRatePercent: RATE_HEALTH_INSURANCE * 100,
+    healthRatePercent: rates.health * 100,
     healthCapped: healthRaw > HEALTH_INSURANCE_PREMIUM_CEILING,
     healthInsurance: hi,
-    ltcRatePercent: RATE_LONG_TERM_CARE_OF_PREMIUM * 100,
+    ltcRatePercent: rates.longTermCare * 100,
     longTermCare: ltc,
-    eiRatePercent: RATE_EMPLOYMENT_INSURANCE * 100,
+    eiRatePercent: rates.employment * 100,
     employmentInsurance: ei,
     total: np + hi + ltc + ei
   };
@@ -1236,7 +1248,7 @@ function solveGrossFromNet(targetMonthlyNetWon, pensionType, options) {
    주 15시간 이상 근무 시 주휴수당(법정 최대 8시간/주)을 포함해 계산합니다.
    ------------------------------------------------------------------------- */
 function calcMinimumWage(input) {
-  var hourly = input.hourlyWage > 0 ? input.hourlyWage : MINIMUM_WAGE_2026;
+  var hourly = input.hourlyWage > 0 ? input.hourlyWage : MINIMUM_WAGE;
   var weeklyHours = input.weeklyHours;
   if (!(weeklyHours > 0)) return { error: "주 근로시간을 올바르게 입력해 주세요." };
 
@@ -1253,8 +1265,8 @@ function calcMinimumWage(input) {
     weeklyPay: weeklyPay,
     monthlyHours: monthlyHours,
     monthlyPay: monthlyPay,
-    belowMinimum: hourly < MINIMUM_WAGE_2026,
-    minimumWage: MINIMUM_WAGE_2026
+    belowMinimum: hourly < MINIMUM_WAGE,
+    minimumWage: MINIMUM_WAGE
   };
 }
 
@@ -1281,10 +1293,12 @@ function calcUnemploymentBenefit(input) {
   }
   var avgDailyWage = avgMonthlyWon * 12 / 365; // 평균임금 = 3개월 임금총액 ÷ 그 기간 일수 (월 평균 약 30.4일로 근사)
   var rawDaily = avgDailyWage * 0.6;
-  var dailyBenefit = Math.max(Math.min(rawDaily, UNEMPLOYMENT_DAILY_CAP_2026), UNEMPLOYMENT_DAILY_FLOOR_2026);
-  var bound = rawDaily > UNEMPLOYMENT_DAILY_CAP_2026 ? "cap" : rawDaily < UNEMPLOYMENT_DAILY_FLOOR_2026 ? "floor" : null;
+  var leaveYear = input.leaveYear <= 2026 ? 2026 : 2027;
+  var limit = UNEMPLOYMENT_DAILY_LIMITS[leaveYear];
+  var dailyBenefit = Math.max(Math.min(rawDaily, limit.cap), limit.floor);
+  var bound = dailyBenefit === limit.floor ? "floor" : rawDaily > limit.cap ? "cap" : null;
   var days = unemploymentBenefitDays(input.insuredYears, input.age);
-  return { dailyBenefit: dailyBenefit, days: days, total: dailyBenefit * days, bound: bound, rawDaily: rawDaily };
+  return { dailyBenefit: dailyBenefit, days: days, total: dailyBenefit * days, bound: bound, limit: limit, leaveYear: leaveYear, rawDaily: rawDaily };
 }
 
 /* 4대보험·실수령액류 계산기 공통: 상세 내역 HTML */
@@ -1491,7 +1505,7 @@ function solveFreelancerGrossFromNet(targetNetWon, incomeType) {
    주휴수당 계산기 (calcMinimumWage와 동일한 로직을 재사용하는 전용 진입점)
    ------------------------------------------------------------------------- */
 function calcWeeklyHolidayPay(input) {
-  var hourly = input.hourlyWage > 0 ? input.hourlyWage : MINIMUM_WAGE_2026;
+  var hourly = input.hourlyWage > 0 ? input.hourlyWage : MINIMUM_WAGE;
   var weeklyHours = input.weeklyHours;
   if (!(weeklyHours > 0)) return { error: "주 근로시간을 올바르게 입력해 주세요." };
   if (weeklyHours < 15) {
@@ -1532,7 +1546,7 @@ function calcOvertimePay(input) {
     i.pay = Math.round(hourly * i.hours * i.rate);
     total += i.pay;
   });
-  return { hourly: hourly, items: items, total: total, small: small, belowMinimum: hourly < MINIMUM_WAGE_2026 };
+  return { hourly: hourly, items: items, total: total, small: small, belowMinimum: hourly < MINIMUM_WAGE };
 }
 
 /* -------------------------------------------------------------------------
@@ -1605,14 +1619,14 @@ function calcParentalLeavePay(input) {
 
 /* -------------------------------------------------------------------------
    산재보험료 · 휴업급여 계산기
-   - 산재보험료: 전액 사업주 부담. 업종별 요율(대표 업종 예시, 2026년 근사치) × 보수총액
+   - 산재보험료: 전액 사업주 부담. 업종별 요율(2027년도 고시) × 보수총액
    - 휴업급여: 요양으로 일하지 못한 기간 중 평균임금의 70%를 1일 단위로 지급
      (저소득 근로자는 평균임금의 90%·최저임금 일급 한도까지 상향 보장하는 특례가 있어
      이 계산기는 그 취지를 반영한 단순화된 하한을 적용합니다)
    - 요양급여(치료비)는 실비 지급이 원칙이라 사전에 금액을 계산할 수 있는 항목이
      아니므로 이 계산기에는 포함하지 않았습니다. 아래 안내문 참고.
    ------------------------------------------------------------------------- */
-// 2026년도 사업종류별 산재보험료율 28개 사업종류 (고용노동부고시 제2025-91호, 천분율 ‰). 출퇴근재해 요율 0.6‰은 별도로 더합니다.
+// 2027년도 사업종류별 산재보험료율 28개 사업종류 (2026.12.18 행정예고 고시안 별지와 전 업종 대조, 2026년과 같음, 천분율 ‰). 출퇴근재해 요율 0.6‰은 별도로 더합니다.
 var INDUSTRIAL_ACCIDENT_LIST = [
   ["석탄광업 및 채석업", 185], ["석회석·금속·비금속광업 및 기타광업", 57], ["식료품제조업", 16], ["섬유 및 섬유제품 제조업", 11],
   ["목재 및 종이제품 제조업", 20], ["출판·인쇄·제본업", 9], ["화학 및 고무제품 제조업", 13], ["의약품·화장품·연탄·석유제품 제조업", 7],
@@ -1625,14 +1639,14 @@ var INDUSTRIAL_ACCIDENT_LIST = [
 var INDUSTRIAL_ACCIDENT_RATES = {};
 INDUSTRIAL_ACCIDENT_LIST.forEach(function (it, i) { INDUSTRIAL_ACCIDENT_RATES["i" + i] = { label: it[0], rate: it[1] / 1000 }; });
 
-// 2026년도 사업종류별 산재보험료율(고용노동부고시 제2025-91호)의 대표 업종 요율. 모든 업종에 출퇴근재해 요율 0.06%가 함께 부과됩니다.
-var COMMUTE_ACCIDENT_RATE_2026 = 0.0006;
-var MINIMUM_WAGE_DAILY_2026 = MINIMUM_WAGE_2026 * 8; // 82,560원
-// 최저 보상기준 금액: 전체 근로자 임금 평균액의 1/2이 최저임금액보다 적으면 최저임금액 (산재보험법 제36조제7항) → 2026년 최저임금액 82,560원
-var MINIMUM_COMPENSATION_BASE_DAILY_2026 = MINIMUM_WAGE_DAILY_2026;
+// 모든 업종에 출퇴근재해 요율 0.06%가 함께 부과됩니다.
+var COMMUTE_ACCIDENT_RATE = 0.0006;
+var MINIMUM_WAGE_DAILY = MINIMUM_WAGE * 8; // 85,600원
+// 최저 보상기준 금액: 전체 근로자 임금 평균액의 1/2이 최저임금액보다 적으면 최저임금액 (산재보험법 제36조제7항) → 2027년 85,600원
+var MINIMUM_COMPENSATION_BASE_DAILY = MINIMUM_WAGE_DAILY;
 
-// 최고 보상기준 금액: 평균임금이 이보다 높아도 이 금액까지만 인정 (산재보험법 제36조제7항, 고용노동부고시 제2025-84호, 2026년)
-var MAXIMUM_COMPENSATION_BASE_DAILY_2026 = 268299;
+// 최고 보상기준 금액: 평균임금이 이보다 높아도 이 금액까지만 인정 (산재보험법 제36조제7항, 2027년 고시안 2026.12.18 행정예고)
+var MAXIMUM_COMPENSATION_BASE_DAILY = 274575;
 
 function calcIndustrialAccidentPremium(input) {
   var totalWageWon = input.totalWageManwon * 10000;
@@ -1642,8 +1656,8 @@ function calcIndustrialAccidentPremium(input) {
   }
   var custom = input.customRatePermil > 0;
   var baseRate = custom ? input.customRatePermil / 1000 : industry.rate;
-  var totalRate = baseRate + COMMUTE_ACCIDENT_RATE_2026;
-  return { industryLabel: custom ? "직접 입력한 요율" : industry.label, custom: custom, rate: totalRate, baseRate: baseRate, commuteRate: COMMUTE_ACCIDENT_RATE_2026, premium: totalWageWon * totalRate };
+  var totalRate = baseRate + COMMUTE_ACCIDENT_RATE;
+  return { industryLabel: custom ? "직접 입력한 요율" : industry.label, custom: custom, rate: totalRate, baseRate: baseRate, commuteRate: COMMUTE_ACCIDENT_RATE, premium: totalWageWon * totalRate };
 }
 
 function calcWorkInjuryLeaveBenefit(input) {
@@ -1653,10 +1667,10 @@ function calcWorkInjuryLeaveBenefit(input) {
     return { error: "최근 3개월 임금총액과 요양(휴업) 일수를 올바르게 입력해 주세요." };
   }
   var rawDailyWage = last3MonthsWage / 91;
-  var avgDailyWage = Math.min(rawDailyWage, MAXIMUM_COMPENSATION_BASE_DAILY_2026);
+  var avgDailyWage = Math.min(rawDailyWage, MAXIMUM_COMPENSATION_BASE_DAILY);
   // 산재보험법 제52조: 1일 평균임금의 70%. 제54조(저소득 근로자): 70%가 최저 보상기준 금액의 80% 이하이면 평균임금의 90%
   // (90%가 최저 보상기준 금액의 80%보다 많으면 그 80%), 90%로 산정한 금액이 최저임금액보다 적으면 최저임금액.
-  var lowThreshold = MINIMUM_COMPENSATION_BASE_DAILY_2026 * 0.8;
+  var lowThreshold = MINIMUM_COMPENSATION_BASE_DAILY * 0.8;
   var basic = avgDailyWage * 0.7;
   var dailyBenefit, dailyBenefitFormula;
   if (basic > lowThreshold) {
@@ -1666,7 +1680,7 @@ function calcWorkInjuryLeaveBenefit(input) {
     dailyBenefit = lowThreshold;
     dailyBenefitFormula = "저소득 특례: 평균임금의 90%(" + formatWon(avgDailyWage * 0.9) + ")가 최저 보상기준 금액의 80%(" + formatWon(lowThreshold) + ")보다 많아 그 80% 적용 (산재보험법 제54조제1항 단서)";
   } else {
-    dailyBenefit = Math.max(avgDailyWage * 0.9, MINIMUM_WAGE_DAILY_2026);
+    dailyBenefit = Math.max(avgDailyWage * 0.9, MINIMUM_WAGE_DAILY);
     dailyBenefitFormula = dailyBenefit > avgDailyWage * 0.9
       ? "저소득 특례: 평균임금의 90%(" + formatWon(avgDailyWage * 0.9) + ")가 최저임금 일급보다 적어 최저임금 일급 적용 (산재보험법 제54조제2항)"
       : formatWon(avgDailyWage) + " × 90% (저소득 특례)";
@@ -1674,7 +1688,7 @@ function calcWorkInjuryLeaveBenefit(input) {
   var paid = leaveDays > 3; // 제52조 단서: 취업하지 못한 기간이 3일 이내이면 지급하지 않음
   return {
     avgDailyWage: avgDailyWage,
-    avgDailyWageFormula: formatWon(last3MonthsWage) + " ÷ 91일" + (rawDailyWage > avgDailyWage ? " = " + formatWon(rawDailyWage) + " → 최고 보상기준 금액(2026년) 적용" : ""),
+    avgDailyWageFormula: formatWon(last3MonthsWage) + " ÷ 91일" + (rawDailyWage > avgDailyWage ? " = " + formatWon(rawDailyWage) + " → 최고 보상기준 금액(2027년) 적용" : ""),
     dailyBenefit: dailyBenefit,
     dailyBenefitFormula: dailyBenefitFormula,
     leaveDays: leaveDays,
@@ -1864,7 +1878,7 @@ function calcYearEndTaxBy(input, useStandard) {
   var personalDeduction = (1 + dependents) * 1500000 + extraPersonal;
   f.personalDeduction = "(본인 포함 " + (1 + dependents) + "명) × 150만원" + (extraNotes.length ? " + " + extraNotes.join(" + ") : "");
 
-  var monthlyInsurance = calcInsuranceBreakdown(totalGross / 12, pensionType);
+  var monthlyInsurance = calcInsuranceBreakdown(totalGross / 12, pensionType, 2026);
   // 표준세액공제를 고르면 건강·장기요양·고용보험료 공제를 받을 수 없고 연금보험료 공제만 남는다
   var insuranceAnnual = (useStandard ? monthlyInsurance.nationalPension : monthlyInsurance.total) * 12;
   f.insuranceAnnual = useStandard

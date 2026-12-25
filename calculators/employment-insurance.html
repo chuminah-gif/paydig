@@ -103,7 +103,7 @@
     <p class="breadcrumb"><a href="../">홈</a> / 고용보험 실업급여 계산기</p>
     <h1>고용보험 실업급여 계산기</h1>
     <p>생년월일과 입사일·퇴사일, 이직 전 평균 월급여를 입력하면 예상 구직급여(실업급여) 일액과 총 수급 예상액을 계산합니다.</p>
-    <p class="page-updated">2026년 적용 기준 · 최종 확인 2026년 12월</p>
+    <p class="page-updated">2027년 적용 기준 · 최종 확인 2026년 12월</p>
   </div>
 </section>
 
@@ -159,6 +159,14 @@
         <input type="number" id="age" placeholder="예: 35" min="15" max="100" />
       </div>
 
+      <div class="field">
+        <label for="leaveYear">그만두는 때</label>
+        <select id="leaveYear">
+          <option value="2027">2027년 1월 1일 이후</option>
+          <option value="2026">2026년 12월 31일까지</option>
+        </select>
+      </div>
+
         <button type="button" class="text-btn" onclick="setInputMode('date')">입사일·퇴사일로 입력하기</button>
       </div>
 
@@ -184,23 +192,23 @@
         <div class="case-card">
           <div class="case-title">월급 250만원 · 가입 2년 · 32세</div>
           <div class="case-row"><span>소정급여일수</span><span>150일</span></div>
-          <div class="case-row highlight"><span>총 수급 예상액</span><span>9,907,200원</span></div>
+          <div class="case-row highlight"><span>총 수급 예상액</span><span>10,272,000원</span></div>
         </div>
         <div class="case-card">
           <div class="case-title">월급 400만원 · 가입 8년 · 45세</div>
           <div class="case-row"><span>소정급여일수</span><span>210일</span></div>
-          <div class="case-row highlight"><span>총 수급 예상액</span><span>14,301,000원</span></div>
+          <div class="case-row highlight"><span>총 수급 예상액</span><span>14,380,800원</span></div>
         </div>
         <div class="case-card">
           <div class="case-title">월급 350만원 · 가입 12년 · 55세</div>
           <div class="case-row"><span>소정급여일수</span><span>270일</span></div>
-          <div class="case-row highlight"><span>총 수급 예상액</span><span>18,387,000원</span></div>
+          <div class="case-row highlight"><span>총 수급 예상액</span><span>18,489,600원</span></div>
         </div>
       </div>
       <div class="mistake-callout">
         <h3>놓치기 쉬운 부분들</h3>
         <ul>
-          <li><strong>월급이 높을수록 실업급여도 비례해서 많아진다?</strong> 거의 그렇지 않습니다. 구직급여일액은 상한액(2026년 68,100원)과 하한액(최저임금의 80%, 66,048원) 사이에서만 정해지는데 두 금액 차이가 2,052원뿐이라, 월급이 약 335만원 미만이면 하한액, 약 345만원을 넘으면 상한액으로 사실상 정액이 됩니다. 그래서 위 세 사례 모두 일액이 66,048원 또는 68,100원이고, 총액은 소정급여일수가 좌우합니다.</li>
+          <li><strong>월급이 높을수록 실업급여도 비례해서 많아진다?</strong> 그렇지 않습니다. 2027년에 그만둔 하루 8시간 근로자는 월급과 관계없이 하루 68,480원을 받습니다. 최저임금이 오르면서 하한액(최저임금의 80%, 68,480원)이 현행 상한액 68,100원보다 높아졌고, 이때는 하한액을 지급하기 때문입니다(고용보험법 제46조 제2항). 그래서 위 세 사례의 차이는 모두 소정급여일수에서 나옵니다.</li>
           <li><strong>퇴사 후 아무 때나 신청해도 된다?</strong> 아닙니다. 실업급여는 이직일 다음 날부터 <strong>12개월 이내</strong>에 소정급여일수를 다 받아야 합니다. 신고를 늦게 하면 남은 일수가 있어도 지급받지 못할 수 있습니다.</li>
           <li><strong>회사를 그만두면 무조건 신청할 수 있다?</strong> 원칙적으로 권고사직·계약만료·정리해고 같은 비자발적 이직만 대상입니다. 자발적 퇴사는 임금체불·직장 내 괴롭힘 등 법령상 인정되는 정당한 사유가 있을 때만 예외적으로 받을 수 있습니다.</li>
         </ul>
@@ -221,7 +229,7 @@
       </div>
       <h2>자주 묻는 질문</h2>
       <h3>Q. 구직급여 상한액·하한액이 있나요?</h3>
-      <p>네. 구직급여일액은 상한액(<a href="https://www.moel.go.kr" target="_blank" rel="noopener">고용노동부</a> 매년 고시, 2026년 68,100원)을 넘을 수 없고, 최저임금의 80%(2026년 66,048원)를 하한액으로 보장합니다. 이 계산기는 두 값을 모두 반영하며, 2026년 1월 1일 이후 이직한 경우에 적용됩니다.</p>
+      <p>네. 그만둔 해의 금액이 적용됩니다. 2026년에 그만뒀다면 상한액 68,100원과 하한액 66,048원 사이에서 정해지고, 2027년에 그만뒀다면 하한액 68,480원을 받습니다. 정부는 상한액을 하한액의 103%로 올리는 방안을 추진 중이며, 새 상한액이 시행되면 계산기에 반영합니다. 하루 소정근로시간이 8시간보다 짧으면 하한액도 그만큼 줄어듭니다. 확정 금액은 <a href="https://www.moel.go.kr" target="_blank" rel="noopener">고용노동부</a>에서 확인하세요.</p>
       <h3>Q. 실업급여를 받으려면 어떻게 해야 하나요?</h3>
       <p>퇴사 후 고용센터에 실업 신고를 하고 구직활동을 하면서 정기적으로 실업인정을 받아야 합니다. 자세한 절차는 <a href="https://www.work24.go.kr" target="_blank" rel="noopener">고용24(워크넷·고용보험 통합 홈페이지)</a>에서 확인할 수 있습니다.</p>
 
@@ -273,13 +281,14 @@
 </footer>
 
 <script src="../js/supabase-client.js?v=20261005"></script>
-<script src="../js/calculators.js?v=20261223"></script>
+<script src="../js/calculators.js?v=20270101"></script>
 <script src="../js/main.js?v=20261223"></script>
 <script>
 function runUnemploymentCalc() {
   var avgMonthlyManwon = getNumberValue("avgMonthlyWage");
   var insuredYears = getNumberValue("insuredYears");
   var age = getNumberValue("age");
+  var leaveYear = getNumberValue("leaveYear");
   var service = null, prev = 0;
   if (inputMode === "date") {
     var birth = parseDateInput("birthDate");
@@ -292,9 +301,10 @@ function runUnemploymentCalc() {
     prev = Math.max(0, Math.round(getNumberValue("prevYears") * 12 + getNumberValue("prevMonths")));
     insuredYears = (service.months + prev) / 12;
     age = ageOn(birth, service.last);
+    leaveYear = service.last.getFullYear();
   }
 
-  var result = calcUnemploymentBenefit({ avgMonthlyWageManwon: avgMonthlyManwon, insuredYears: insuredYears, age: age });
+  var result = calcUnemploymentBenefit({ avgMonthlyWageManwon: avgMonthlyManwon, insuredYears: insuredYears, age: age, leaveYear: leaveYear });
   if (result.error) {
     showError("resultCard", result.error);
     return;
@@ -312,7 +322,7 @@ function runUnemploymentCalc() {
 
   html += '<table class="result-table">';
   if (service) html += companyServiceRowHtml(service, '고용보험 가입기간', prev);
-  html += '<tr><th>구직급여일액</th><td>' + formatWon(result.dailyBenefit) + '<div class="table-formula">평균임금 일액(월급여 × 12 ÷ 365) × 60% = ' + formatWon(result.rawDaily) + ' → ' + (result.bound === "cap" ? "상한액 " + UNEMPLOYMENT_DAILY_CAP_2026.toLocaleString("ko-KR") + "원 적용" : result.bound === "floor" ? "하한액 " + UNEMPLOYMENT_DAILY_FLOOR_2026.toLocaleString("ko-KR") + "원 적용(최저임금의 80%)" : "상·하한 범위 안") + '</div></td></tr>';
+  html += '<tr><th>구직급여일액</th><td>' + formatWon(result.dailyBenefit) + '<div class="table-formula">평균임금 일액(월급여 × 12 ÷ 365) × 60% = ' + formatWon(result.rawDaily) + ' → ' + (result.bound === "cap" ? "상한액 " + result.limit.cap.toLocaleString("ko-KR") + "원 적용" : result.bound === "floor" ? "하한액 " + result.limit.floor.toLocaleString("ko-KR") + "원 적용(최저임금의 80%)" : "상·하한 범위 안") + '</div></td></tr>';
   html += '<tr><th>소정급여일수</th><td>' + result.days + '일<div class="table-formula">가입기간 ' + (service ? monthsText(service.months + prev) : insuredYears + '년') + '&nbsp;· 연령 ' + age + '세 기준 법정 표</div></td></tr>';
   html += '<tr><th>예상 총 수급액</th><td><strong>' + formatWon(result.total) + '</strong><div class="table-formula">' + formatWon(result.dailyBenefit) + ' × ' + result.days + '일</div></td></tr>';
   html += '</table>';
@@ -321,7 +331,7 @@ function runUnemploymentCalc() {
     html += '<div class="disclaimer-box" style="margin-bottom:14px;"><span class="mark">⚠</span><span>실업급여를 받으려면 그만두기 전 18개월 동안 보수를 받은 날이 180일 이상이어야 합니다. 주 5일 근무라면 보통 7개월 넘게 일해야 채워지므로, 먼저 요건부터 확인하세요.</span></div>';
   }
 
-  html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>비자발적 이직으로 수급 자격이 있다고 가정한 참고용 추정치이며, 2026년 상한액·하한액(2026년 1월 1일 이직자부터 적용)을 반영한 값입니다. 정확한 금액과 수급 자격은 <a href="https://www.work24.go.kr" target="_blank" rel="noopener">고용24(고용센터·고용보험)</a>를 통해 확인하세요.</span></div>';
+  html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>비자발적 이직으로 수급 자격이 있다고 가정한 참고용 추정치이며, ' + (result.leaveYear === 2026 ? '2026년에 그만둔 사람의 상한액·하한액' : '2027년에 그만둔 사람의 하한액(하루 8시간 근무 기준)') + '을 반영한 값입니다. 정확한 금액과 수급 자격은 <a href="https://www.work24.go.kr" target="_blank" rel="noopener">고용24(고용센터·고용보험)</a>를 통해 확인하세요.</span></div>';
 
   html += '<p class="next-calc"><span>이어서 계산하기</span> <a href="./severance-pay">퇴직금</a> <a href="./annual-leave">연차수당</a></p>';
   document.getElementById("resultCard").innerHTML = html;
