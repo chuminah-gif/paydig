@@ -8,7 +8,7 @@
 <title>연금저축 계산기 | 세액공제·예상 수령액 확인 - 페이딕</title>
 <meta name="description" content="초기 자산과 연간 납입액, 예상 수익률을 입력하면 연금저축(신탁·펀드·보험)의 복리 적립금과 예상 수령액을 계산해주는 무료 계산기입니다." />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-<link rel="stylesheet" href="../css/style.css?v=20261226" />
+<link rel="stylesheet" href="../css/style.css?v=20261227" />
 <link rel="canonical" href="https://www.paydig.co.kr/calculators/pension-savings" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="페이딕" />
@@ -62,6 +62,7 @@
           <a href="weekly-holiday-pay">주휴수당 계산기</a>
           <a href="overtime-pay">연장·야간·휴일수당</a>
           <a href="annual-leave">연차수당 계산기</a>
+          <a href="prorated-pay">급여 일할 계산기</a>
           <a href="severance-pay">퇴직금 계산기</a>
         </div>
       </div>
@@ -206,6 +207,7 @@
       </table>
       <p>같은 적립금이라도 일시금으로 받으면 기타소득세(약 16.5%)가, 연금 형태로 나눠 받으면 훨씬 낮은 연금소득세(3.3~5.5%)가 적용됩니다. 세액공제를 받은 재원일수록 연금 형태로 수령하는 것이 세금 면에서 유리한 이유입니다.</p>
 
+    <p><strong>근거 법령</strong>: <a href="https://www.law.go.kr/법령/소득세법/제59조의3" target="_blank" rel="noopener">소득세법 제59조의3</a>(연금계좌세액공제), <a href="https://www.law.go.kr/법령/소득세법/제20조의3" target="_blank" rel="noopener">소득세법 제20조의3</a>(연금소득)</p>
     <h2>함께 보면 좋은 글</h2>
     <ul>
       <li><a href="../guide/private-pension-guide">연금저축 vs 연금보험, 세제 혜택부터 다릅니다</a></li>
@@ -254,6 +256,7 @@
 <script src="../js/supabase-client.js?v=20261005"></script>
 <script src="../js/calculators.js?v=20270101"></script>
 <script src="../js/main.js?v=20261223"></script>
+<script src="../js/guide-links.js?v=20261227" defer></script>
 <script>
 document.querySelectorAll('input[name="payoutType"]').forEach(function (radio) {
   radio.addEventListener("change", function () {

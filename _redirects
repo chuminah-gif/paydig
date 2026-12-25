@@ -1,3 +1,6 @@
 # 통합된 글: 2026년 최저임금 글은 2027년 최저임금 글로 합침(2026-10-17)
 /news/2026-minimum-wage /news/2027-minimum-wage 301
 /news/2026-minimum-wage.html /news/2027-minimum-wage 301
+# 계산기 목록은 홈 화면이 대신한다(2026-12-25)
+/calculators / 301
+/calculators/ / 301
