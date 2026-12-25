@@ -33,10 +33,10 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 
-// 줄이 "·", "~", "%"로 시작하지 않도록 앞 글자에 붙인다(줄바꿈은 기호 뒤에서).
-// 소식·가이드 찾기(news.js)가 원래 글자를 읽은 뒤에 실행되도록 load 이후에 처리.
-window.addEventListener("load", function () {
-  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+// 줄이 "·", "~", "%"로 시작하지 않도록 앞 글자에 붙이고(줄바꿈은 기호 뒤에서),
+// "(89~92일)를"의 "를"처럼 괄호·% 뒤에 붙은 조사만 다음 줄로 떨어지지 않게 한다.
+function tidyLineBreaks(root) {
+  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   var node, prev = "";
   while ((node = walker.nextNode())) {
     var text = node.data;
@@ -45,8 +45,16 @@ window.addEventListener("load", function () {
       if (!before && !prev) return m;
       if (space) return before + "\u00A0" + mark;
       return before + "\u2060" + mark + (mark === "%" ? "" : "\u200B");
-    });
+    }).replace(/([)%])(?=[가-힣])/g, "$1\u2060");
+    if (/[)%]/.test(prev) && /^[가-힣]/.test(text)) fixed = "\u2060" + fixed;
     prev = /\S$/.test(text) ? text.slice(-1) : "";
     if (fixed !== text) node.data = fixed;
   }
+}
+
+// 소식·가이드 찾기(news.js)가 원래 글자를 읽은 뒤에 실행되도록 load 이후에 처리.
+window.addEventListener("load", function () {
+  tidyLineBreaks(document.body);
+  var card = document.getElementById("resultCard"); // 계산 결과는 나중에 그려지므로 그때마다 처리
+  if (card) new MutationObserver(function () { tidyLineBreaks(card); }).observe(card, { childList: true });
 });
