@@ -1714,8 +1714,13 @@ function laborIncomeTaxCredit(computedTax, totalGrossWon) {
 
 // 연금계좌세액공제(소득세법 제59조의3): 소득세에서 15%(총급여 5,500만원 이하) 또는 12%를 공제.
 // 흔히 말하는 16.5%·13.2%는 지방소득세까지 합친 절세율이라 여기서 쓰면 이중으로 계산됩니다.
-function pensionAccountTaxCredit(contributionWon, totalGrossWon) {
-  var capped = Math.min(contributionWon, 9000000);
+// 연금저축은 600만원까지만 인정하고, IRP·퇴직연금 본인 납입분을 더해 900만원이 한도입니다.
+function pensionAccountEligible(savingsWon, irpWon) {
+  return Math.min(Math.min(savingsWon || 0, 6000000) + (irpWon || 0), 9000000);
+}
+
+function pensionAccountTaxCredit(savingsWon, irpWon, totalGrossWon) {
+  var capped = pensionAccountEligible(savingsWon, irpWon);
   var rate = totalGrossWon <= 55000000 ? 0.15 : 0.12;
   return capped * rate;
 }
@@ -1833,7 +1838,8 @@ function calcYearEndTaxBy(input, useStandard) {
   var dependents = input.dependents || 0;
   var childCount = input.childCount || 0;
   var pensionType = input.pensionType || "national";
-  var pensionContribution = (input.pensionContributionManwon || 0) * 10000;
+  var pensionSavings = (input.pensionSavingsManwon || 0) * 10000;
+  var irpContribution = (input.irpContributionManwon || 0) * 10000;
   var withheldTax = (input.withheldTaxManwon || 0) * 10000;
 
   if (totalGross <= 0) return { error: "연간 총급여를 올바르게 입력해 주세요." };
@@ -1925,9 +1931,9 @@ function calcYearEndTaxBy(input, useStandard) {
   var marriageCredit = input.marriage ? 500000 : 0;
   f.marriageCredit = marriageCredit > 0 ? "혼인신고 50만원(생애 1회)" : "해당 없음";
 
-  var pensionCredit = pensionAccountTaxCredit(pensionContribution, totalGross);
+  var pensionCredit = pensionAccountTaxCredit(pensionSavings, irpContribution, totalGross);
   var pensionRate = totalGross <= 55000000 ? 15 : 12;
-  f.pensionCredit = "납입액(900만원 한도) " + formatWon(Math.min(pensionContribution, 9000000)) + " × " + pensionRate + "% (지방소득세 포함 " + (totalGross <= 55000000 ? "16.5" : "13.2") + "%)";
+  f.pensionCredit = "공제 대상 납입액 " + formatWon(pensionAccountEligible(pensionSavings, irpContribution)) + (pensionSavings > 6000000 ? "(연금저축은 600만원까지)" : "") + " × " + pensionRate + "% (지방소득세 포함 " + (totalGross <= 55000000 ? "16.5" : "13.2") + "%)";
 
   var medicalCredit = medicalExpenseCredit(
     (input.normalMedicalManwon || 0) * 10000,
