@@ -890,7 +890,8 @@ h1, h2, h3, h4 {
     width: auto;
   }
 
-  .prose table.stack-sm tr:first-child {
+  .prose table.stack-sm thead,
+  .prose table.stack-sm > tbody:first-child > tr:first-child {
     display: none;
   }
 
