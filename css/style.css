@@ -1562,3 +1562,16 @@ label, .nl-key, .case-title, .calc-tabs button { text-wrap: balance; word-break:
 .row-more { margin-left: 4px; color: var(--color-text-muted); font-size: 0.78rem; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .row-more:hover { color: var(--color-primary); }
 .prose h2[id] { scroll-margin-top: 84px; }
+
+/* 메뉴 아래 전체 검색창 */
+.site-search { background: var(--color-surface); border-bottom: 1px solid var(--color-border); padding: 12px 0; }
+.site-search form { position: relative; display: flex; gap: 8px; max-width: 560px; }
+.site-search input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; font: inherit; font-size: 16px; color: var(--color-text); background: var(--color-surface); border: 1.5px solid var(--color-primary); border-radius: 10px; }
+.site-search button { flex: none; height: 44px; padding: 0 20px; font: inherit; font-weight: 700; color: #fff; background: var(--color-primary); border: 0; border-radius: 10px; cursor: pointer; }
+.site-search button:hover { background: var(--color-primary-dark); }
+.ss-box { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 90; max-height: min(60vh, 460px); overflow-y: auto; overscroll-behavior: contain; padding: 8px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: var(--shadow-md); word-break: keep-all; }
+.ss-box[hidden] { display: none; }
+.ss-box strong { display: block; padding: 10px 10px 4px; font-size: 0.82rem; color: var(--color-text-muted); }
+.ss-box a { display: block; padding: 9px 10px; border-radius: 8px; color: var(--color-text); font-weight: 600; line-height: 1.45; }
+.ss-box a:hover, .ss-box a:focus { background: var(--color-chip-bg); text-decoration: none; }
+.ss-box p { margin: 0; padding: 10px; color: var(--color-text-muted); }
