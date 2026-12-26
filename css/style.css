@@ -494,7 +494,7 @@ h1, h2, h3, h4 {
 
 .field-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -1587,3 +1587,18 @@ label, .nl-key, .case-title, .calc-tabs button { text-wrap: balance; word-break:
   .ss-box { top: calc(100% + 14px); left: -96px; right: -50px; }
 }
 @media (max-width: 359px) { .site-search input::placeholder { font-size: 12px; } }
+
+/* 입력칸이 카드 가운데에 맞게: 아이폰은 날짜 칸을 자체 너비로 그려 오른쪽으로 튀어나온다 */
+.field input, .field select, .field textarea { min-width: 0; max-width: 100%; }
+.field input[type="date"] { -webkit-appearance: none; appearance: none; }
+.field input[type="date"], .field input[type="number"], .field input[type="text"], .field input[type="email"], .field select { min-height: 46px; }
+.field input[type="date"]::-webkit-date-and-time-value { margin: 0; text-align: left; }
+@media (max-width: 860px) {
+  /* 16px보다 작으면 아이폰이 칸을 누를 때 화면을 확대해 한쪽으로 쏠려 보인다 */
+  .field input, .field select, .field textarea { font-size: 16px !important; }
+  .calc-tabs { width: auto; }
+  .calc-tabs button { flex: 1; padding-left: 8px; padding-right: 8px; }
+}
+/* 글 상자 위아래 여백을 옆 여백과 맞춘다 */
+.card.prose > :first-child { margin-top: 0; }
+.card.prose > :last-child { margin-bottom: 0; }
