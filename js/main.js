@@ -132,7 +132,9 @@ window.addEventListener("load", function () {
   input.addEventListener("input", show);
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (input.value.trim()) show(); else input.focus();
+    if (!input.value.trim()) return input.focus();
+    show();
+    if (window.matchMedia("(pointer: coarse)").matches) input.blur(); // 휴대폰은 자판을 내려 결과를 넓게 보여 준다
   });
   form.addEventListener("keydown", function (e) {
     if (e.key === "Escape") box.hidden = true;
