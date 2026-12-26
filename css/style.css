@@ -1575,3 +1575,14 @@ label, .nl-key, .case-title, .calc-tabs button { text-wrap: balance; word-break:
 .ss-box a { display: block; padding: 9px 10px; border-radius: 8px; color: var(--color-text); font-weight: 600; line-height: 1.45; }
 .ss-box a:hover, .ss-box a:focus { background: var(--color-chip-bg); text-decoration: none; }
 .ss-box p { margin: 0; padding: 10px; color: var(--color-text-muted); }
+.site-search input:placeholder-shown::-webkit-search-cancel-button { display: none; }
+/* 가이드·소식 목록은 PC에서 자체 검색칸만 쓴다 */
+@media (min-width: 861px) { .ss-list { display: none; } }
+/* 휴대폰: 로고와 메뉴 버튼 사이에 넣어 스크롤해도 따라오게 한다 */
+@media (max-width: 860px) {
+  .site-search { position: sticky; top: 13px; z-index: 101; height: 0; margin: -56px 0 56px; padding: 0; border: 0; background: none; pointer-events: none; }
+  .site-search form { max-width: none; margin: 0 52px 0 98px; pointer-events: auto; }
+  .site-search input { width: 100%; height: 42px; padding: 0 12px; }
+  .site-search button { display: none; }
+  .ss-box { top: calc(100% + 14px); left: -98px; right: -52px; }
+}
