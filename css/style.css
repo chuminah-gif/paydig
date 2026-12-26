@@ -1581,8 +1581,9 @@ label, .nl-key, .case-title, .calc-tabs button { text-wrap: balance; word-break:
 /* 휴대폰: 로고와 메뉴 버튼 사이에 넣어 스크롤해도 따라오게 한다 */
 @media (max-width: 860px) {
   .site-search { position: sticky; top: 13px; z-index: 101; height: 0; margin: -56px 0 56px; padding: 0; border: 0; background: none; pointer-events: none; }
-  .site-search form { max-width: none; margin: 0 52px 0 98px; pointer-events: auto; }
-  .site-search input { width: 100%; height: 42px; padding: 0 12px; }
-  .site-search button { display: none; }
-  .ss-box { top: calc(100% + 14px); left: -98px; right: -52px; }
+  .site-search form { max-width: none; gap: 0; margin: 0 50px 0 96px; pointer-events: auto; }
+  .site-search input { height: 42px; padding: 0 4px 0 11px; border-right: 0; border-radius: 10px 0 0 10px; }
+  .site-search button { height: 42px; padding: 0 11px; font-size: 0.9rem; border-radius: 0 10px 10px 0; }
+  .ss-box { top: calc(100% + 14px); left: -96px; right: -50px; }
 }
+@media (max-width: 359px) { .site-search input::placeholder { font-size: 12px; } }
