@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="노후자금 계산기 | 소득대체율·은퇴 준비 부족액 - 페이딕" />
 <meta name="twitter:description" content="현재 연봉과 예상 은퇴 후 월 수령액을 입력하면 소득대체율과 국민연금연구원 노후 적정생활비 대비 부족액, 그리고 부족분을 채우기 위해 매달 더 모아야 할 금액을 계산합니다." />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-<link rel="stylesheet" href="../css/style.css?v=20261226" />
+<link rel="stylesheet" href="../css/style.css?v=20261231" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -98,6 +98,15 @@
     <button class="nav-toggle" aria-label="메뉴 열기" aria-expanded="false">☰</button>
   </div>
 </header>
+<div class="site-search">
+  <div class="container">
+    <form role="search">
+      <input type="search" aria-label="사이트 전체 검색" placeholder="계산기·글 검색 (예: 퇴직금)" autocomplete="off" enterkeyhint="search">
+      <button type="submit">검색</button>
+      <div class="ss-box" aria-live="polite" hidden></div>
+    </form>
+  </div>
+</div>
 
 <section class="page-hero">
   <div class="container">
@@ -277,7 +286,7 @@
 <script src="../js/supabase-client.js?v=20261005"></script>
 <script src="../js/withholding-table.js?v=20261005"></script>
 <script src="../js/calculators.js?v=20261223"></script>
-<script src="../js/main.js?v=20261230"></script>
+<script src="../js/main.js?v=20261231"></script>
 <script>
 // 연금 수령액 통합 계산기에서 넘어온 값(세후 월 수령액, 가입 연금 종류)을 입력란에 채웁니다.
 (function prefillFromSimulation() {

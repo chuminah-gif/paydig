@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="연장·야간·휴일수당 계산기 | 월급제·시급제 초과근무수당 - 페이딕" />
 <meta name="twitter:description" content="월급이나 시급과 한 달 동안 더 일한 시간을 넣으면 연장·야간·휴일근로수당을 항목별로 계산합니다. 5명 미만 사업장 기준도 선택할 수 있습니다." />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
-<link rel="stylesheet" href="../css/style.css?v=20261227" />
+<link rel="stylesheet" href="../css/style.css?v=20261231" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -98,6 +98,15 @@
     <button class="nav-toggle" aria-label="메뉴 열기" aria-expanded="false">☰</button>
   </div>
 </header>
+<div class="site-search">
+  <div class="container">
+    <form role="search">
+      <input type="search" aria-label="사이트 전체 검색" placeholder="계산기·글 검색 (예: 퇴직금)" autocomplete="off" enterkeyhint="search">
+      <button type="submit">검색</button>
+      <div class="ss-box" aria-live="polite" hidden></div>
+    </form>
+  </div>
+</div>
 
 <section class="page-hero">
   <div class="container">
@@ -283,7 +292,7 @@
 
 <script src="../js/supabase-client.js?v=20261005"></script>
 <script src="../js/calculators.js?v=20261223"></script>
-<script src="../js/main.js?v=20261230"></script>
+<script src="../js/main.js?v=20261231"></script>
 <script src="../js/guide-links.js?v=20261227" defer></script>
 <script>
 function togglePayType() {
