@@ -362,6 +362,7 @@
     <h2>함께 보면 좋은 글</h2>
     <ul>
       <li><a href="../guide/year-end-tax-documents-guide">연말정산 간소화 자료와 제출 서류, 1월에 할 일</a></li>
+      <li><a href="../guide/year-end-tax-parents-guide">연말정산 부모님 공제 조건과 소득 100만 원 계산법</a></li>
       <li><a href="../guide/year-end-tax-refund-guide">연말정산 환급금 들어오는 날과 추가 납부 나눠 내는 법</a></li>
       <li><a href="../guide/year-end-tax-prep-guide">연말정산 미리 준비, 10~12월에 할 일</a></li>
       <li><a href="../guide/income-deduction-guide">소득·세액공제 가이드</a></li>
@@ -502,7 +503,7 @@ function runYearEndTaxCalc() {
   html += dRow("결정세액 합계", null, formatWon(result.finalTotal), true);
   html += '</div>';
 
-  html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>경로우대·장애인 추가 인적공제 등 개인별 특수 항목은 반영되지 않은 참고용 추정치입니다. 정확한 금액은 <a href="https://hometax.go.kr" target="_blank" rel="noopener">국세청 홈택스</a> 연말정산 서비스에서 확인하세요.</span></div>';
+  html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>경로우대·장애인 추가 인적공제는 입력한 인원만 반영한 참고용 추정치입니다. 정확한 금액은 <a href="https://hometax.go.kr" target="_blank" rel="noopener">국세청 홈택스</a> 연말정산 서비스에서 확인하세요.</span></div>';
 
   html += '<p class="next-calc"><span>이어서 계산하기</span> <a href="./pension-savings">연금저축</a> <a href="./irp">IRP</a></p>';
   document.getElementById("resultCard").innerHTML = html;
