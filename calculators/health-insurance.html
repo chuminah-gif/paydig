@@ -178,7 +178,7 @@
         <tr><td class="nw">장기요양보험료</td><td>건강보험료의 13.90%</td></tr>
       </table>
       <div class="info-callout">
-        건강보험은 보수월액이 아니라 계산된 보험료 자체에 상한(2026년 고시 기준 개인부담 월 459만원)을 두고 있으며, 이 계산기는 이 상한을 반영합니다. 하한액은 반영하지 않았습니다. 정확한 금액은 <a href="https://www.nhis.or.kr" target="_blank" rel="noopener">국민건강보험공단</a>을 통해 확인하세요.
+        건강보험은 보수월액이 아니라 계산된 보험료 자체에 상한(2027년 개인부담 월 4,715,790원)을 두고 있으며, 이 계산기는 이 상한을 반영합니다. 하한액은 반영하지 않았습니다. 정확한 금액은 <a href="https://www.nhis.or.kr" target="_blank" rel="noopener">국민건강보험공단</a>을 통해 확인하세요.
       </div>
 
       <h2>자주 묻는 질문</h2>
@@ -264,7 +264,7 @@ function runHealthCalc() {
 
   html += '<div class="deduct-detail">';
   var healthFormula = insurance.healthCapped
-    ? "월 459만원 상한 적용"
+    ? "월 " + formatWon(insurance.healthCeiling) + " 상한 적용"
     : formatWon(insurance.healthBase) + " × " + fmtPct(insurance.healthRatePercent) + "%";
   html += dRow("건강보험료", healthFormula, formatWon(hi));
   var ltcFormula = "건강보험료 " + formatWon(hi) + " × " + fmtPct(insurance.ltcRatePercent) + "%";
@@ -272,7 +272,7 @@ function runHealthCalc() {
   html += dRow("합계", null, formatWon(total), true);
   html += '</div>';
 
-  html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>2027년 근로자 부담 요율을 적용한 참고용 추정치입니다. 건강보험 개인부담 보험료 상한(월 459만원, 2026년 고시 금액)은 반영했으나, 하한액은 반영되어 있지 않습니다.</span></div>';
+  html += '<div class="disclaimer-box"><span class="mark">ℹ</span><span>2027년 근로자 부담 요율을 적용한 참고용 추정치입니다. 건강보험 개인부담 보험료 상한(월 4,715,790원)은 반영했으나, 하한액은 반영되어 있지 않습니다.</span></div>';
 
   html += '<p class="next-calc"><span>이어서 계산하기</span> <a href="./four-insurance">4대보험</a> <a href="./salary-net">실수령액</a></p>';
   document.getElementById("resultCard").innerHTML = html;

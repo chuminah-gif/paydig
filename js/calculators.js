@@ -1068,33 +1068,33 @@ function showError(panelId, message) {
 /* -------------------------------------------------------------------------
    4대보험 · 실수령액 · 최저시급 · 실업급여 (페이딕 확장분)
    요율은 2027년 기준(국민연금 10%/건강보험 7.19%/장기요양보험은
-   건강보험료의 13.90%/고용보험 1.8%, 각 총액 기준, 근로자는 절반
+   건강보험료의 13.90%/고용보험 2.0%, 각 총액 기준, 근로자는 절반
    부담)이며, 매년 고시되는 값이므로 실제 급여명세서와 차이가 있을 수
    있는 참고용 추정치입니다.
    ------------------------------------------------------------------------- */
 
 // 연도별 근로자 부담 요율. 연말정산은 귀속 연도(2026년), 월급 계산은 RATE_YEAR의 요율을 씁니다.
 // longTermCare는 급여가 아닌 "건강보험료(본인부담분)"에 곱하는 비율입니다.
-// 2027년 고용보험은 1.0%로 올리는 시행령 개정안이 입법예고만 된 상태라 현행 0.9%. 공포되면 이 값만 바꿉니다.
+// 2027년 고용보험 1.0%: 보험료징수법 시행령 제12조(대통령령 제37053호, 2026.12.31 공포, 실업급여 1천분의 20).
+// healthCeiling은 근로자가 내는 건강보험료의 월 상한액(전체 상한의 절반)으로, 보수월액이 아니라 "계산된 보험료" 자체에 적용됩니다.
+// 2026년 보건복지부고시 제2025-222호(전체 9,183,480원), 2027년 제2026-280호(전체 9,431,580원).
 var INSURANCE_RATES = {
-  2026: { nationalPension: 0.0475, health: 0.03595, longTermCare: 0.1314, employment: 0.009 },
-  2027: { nationalPension: 0.05, health: 0.03595, longTermCare: 0.139, employment: 0.009 }
+  2026: { nationalPension: 0.0475, health: 0.03595, longTermCare: 0.1314, employment: 0.009, healthCeiling: 4591740 },
+  2027: { nationalPension: 0.05, health: 0.03595, longTermCare: 0.139, employment: 0.010, healthCeiling: 4715790 }
 };
 var RATE_YEAR = 2027;
 var MINIMUM_WAGE = 10700; // 2027년 최저시급(원)
 
 // 구직급여일액 상한액과 하한액(최저임금 × 8시간 × 80%). 이직한 해의 값을 씁니다.
-// 2027년 상한액은 하한액의 103%로 올리는 시행령 개정이 추진 중이나 공포 전이라 현행 68,100원. 하한액이 더 높으면 하한액을 지급합니다(고용보험법 제46조 제2항).
+// 2027년 상한액: 최저임금 × 8시간 × 1.374 × 60% = 70,568.64원(고용보험법 시행령 제68조, 대통령령 제37052호). 2026년까지 이직한 사람은 종전 68,100원(부칙 제2조).
 var UNEMPLOYMENT_DAILY_LIMITS = {
   2026: { cap: 68100, floor: 66048 },
-  2027: { cap: 68100, floor: 68480 }
+  2027: { cap: 70568, floor: 68480 }
 };
 
 // 국민연금 기준소득월액 상한·하한 (2026.7~2027.6 적용, 국민연금공단 고시)
 var NATIONAL_PENSION_BASE_CEILING = 6590000;
 var NATIONAL_PENSION_BASE_FLOOR = 410000;
-// 건강보험 직장가입자 개인부담 보험료 월 상한액 — 보수월액이 아니라 "계산된 보험료" 자체에 적용되는 상한
-var HEALTH_INSURANCE_PREMIUM_CEILING = 4591740; // 전체 상한 9,183,480원의 절반 (보건복지부고시 제2025-222호, 2026년. 2027년 고시가 나오면 바꿉니다)
 
 /* 공적연금 종류별 개인부담 기여율. 공무원·사학·군인연금 가입자는 국민연금 대신
    각자의 직역연금에 가입하며, 국민연금에 가입할 수 없는 직역연금 가입자·별정우체국
@@ -1122,7 +1122,7 @@ function calcInsuranceBreakdown(monthlyGrossWon, pensionType, year) {
   var np = Math.round(pensionBase * pensionRate);
 
   var healthRaw = m * rates.health;
-  var hi = Math.round(Math.min(healthRaw, HEALTH_INSURANCE_PREMIUM_CEILING));
+  var hi = Math.round(Math.min(healthRaw, rates.healthCeiling));
   var ltc = Math.round(hi * rates.longTermCare); // 급여가 아니라 건강보험료(본인부담분)에 곱함
   var ei = plan.employmentInsurance ? Math.round(m * rates.employment) : 0;
   return {
@@ -1135,7 +1135,8 @@ function calcInsuranceBreakdown(monthlyGrossWon, pensionType, year) {
     nationalPension: np,
     healthBase: m,
     healthRatePercent: rates.health * 100,
-    healthCapped: healthRaw > HEALTH_INSURANCE_PREMIUM_CEILING,
+    healthCapped: healthRaw > rates.healthCeiling,
+    healthCeiling: rates.healthCeiling,
     healthInsurance: hi,
     ltcRatePercent: rates.longTermCare * 100,
     longTermCare: ltc,
@@ -1321,7 +1322,7 @@ function insuranceDeductDetailHtml(insurance, tax) {
   html += '<div class="d-group-label">4대보험</div>';
 
   var healthFormula = insurance.healthCapped
-    ? "월 459만원 상한 적용"
+    ? "월 " + formatWon(insurance.healthCeiling) + " 상한 적용"
     : formatWon(insurance.healthBase) + " × " + fmtPct(insurance.healthRatePercent) + "%";
   html += dRow("건강보험", healthFormula, formatWon(insurance.healthInsurance));
 
@@ -1626,7 +1627,7 @@ function calcParentalLeavePay(input) {
    - 요양급여(치료비)는 실비 지급이 원칙이라 사전에 금액을 계산할 수 있는 항목이
      아니므로 이 계산기에는 포함하지 않았습니다. 아래 안내문 참고.
    ------------------------------------------------------------------------- */
-// 2027년도 사업종류별 산재보험료율 28개 사업종류 (2026.12.18 행정예고 고시안 별지와 전 업종 대조, 2026년과 같음, 천분율 ‰). 출퇴근재해 요율 0.6‰은 별도로 더합니다.
+// 2027년도 사업종류별 산재보험료율 28개 사업종류 (고용노동부고시 제2026-88호, 2026년과 같음, 천분율 ‰). 출퇴근재해 요율 0.6‰은 별도로 더합니다.
 var INDUSTRIAL_ACCIDENT_LIST = [
   ["석탄광업 및 채석업", 185], ["석회석·금속·비금속광업 및 기타광업", 57], ["식료품제조업", 16], ["섬유 및 섬유제품 제조업", 11],
   ["목재 및 종이제품 제조업", 20], ["출판·인쇄·제본업", 9], ["화학 및 고무제품 제조업", 13], ["의약품·화장품·연탄·석유제품 제조업", 7],
@@ -1645,7 +1646,7 @@ var MINIMUM_WAGE_DAILY = MINIMUM_WAGE * 8; // 85,600원
 // 최저 보상기준 금액: 전체 근로자 임금 평균액의 1/2이 최저임금액보다 적으면 최저임금액 (산재보험법 제36조제7항) → 2027년 85,600원
 var MINIMUM_COMPENSATION_BASE_DAILY = MINIMUM_WAGE_DAILY;
 
-// 최고 보상기준 금액: 평균임금이 이보다 높아도 이 금액까지만 인정 (산재보험법 제36조제7항, 2027년 고시안 2026.12.18 행정예고)
+// 최고 보상기준 금액: 평균임금이 이보다 높아도 이 금액까지만 인정 (산재보험법 제36조제7항, 고용노동부고시 제2026-113호, 2027년)
 var MAXIMUM_COMPENSATION_BASE_DAILY = 274575;
 
 function calcIndustrialAccidentPremium(input) {
